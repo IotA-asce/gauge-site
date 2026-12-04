@@ -1,0 +1,1136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>Gauge · AI FinOps</title>
+<style>:root{--ink:#171c2e;--muted:#5f677e;--nav:#14192b;--paper:#f6f7fb;--line:#e4e7ef;--white:#fff;--violet:#5743da;--violet-dark:#4532bd;--violet-bg:#eeebff;--green:#0b7058;--green-bg:#e6f7ef;--amber:#895116;--amber-bg:#fff2df;--red:#a64050;--red-bg:#fdecef;--radius:13px;font-family:"Avenir Next",Avenir,"Segoe UI",sans-serif;font-size:14px;color:var(--ink);background:var(--paper)}
+*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button,select{cursor:pointer}button{color:inherit}button:disabled{cursor:not-allowed;opacity:.48}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,canvas:focus-visible,summary:focus-visible{outline:3px solid #9b8cf6;outline-offset:3px}a{color:var(--violet-dark)}h1,h2,h3,p{margin:0}h1{font-size:36px;line-height:1.12;font-weight:750;letter-spacing:-1.5px}h2{font-size:17px;letter-spacing:-.32px;font-weight:750}h3{font-size:15px;letter-spacing:-.15px;font-weight:740}small{font-size:12px}.muted,.helper{color:var(--muted)}.helper{font-size:13px;line-height:1.5}.mono,.amount{font-variant-numeric:tabular-nums}.mono{font-family:"SFMono-Regular",Consolas,monospace;font-size:12px}.amount{letter-spacing:-.55px;font-weight:750}.positive{color:var(--green)}.negative{color:var(--red)}.nowrap{white-space:nowrap}.skip{position:fixed;z-index:10;left:10px;top:-60px;padding:10px;background:white}.skip:focus{top:10px}
+#layout{display:grid;grid-template-columns:224px minmax(0,1fr);min-height:100vh}#sidebar{position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column;padding:24px 14px 14px;background:var(--nav);color:#e8e9f6;scrollbar-width:thin;scrollbar-color:#424864 transparent}.brand{display:flex;align-items:center;gap:11px;padding:0 10px 23px;font-size:19px;font-weight:800;letter-spacing:-.35px}.mark{width:30px;height:30px;border-radius:8px;background:#a99bff;display:grid;place-items:center;color:var(--nav)}.mark i{width:17px;height:13px;background:linear-gradient(to top,#252451 0 0) 0 100%/3px 6px no-repeat,linear-gradient(#252451 0 0) 7px 100%/3px 10px no-repeat,linear-gradient(#252451 0 0) 14px 100%/3px 13px no-repeat;transform:skewY(-10deg)}
+.org{display:flex;align-items:center;gap:9px;margin:0 2px 19px;padding:10px;border:1px solid #343b56;border-radius:9px;background:#1d2339;color:#f5f4ff}.org .avatar{background:#36305c;color:#e0d7ff}.org small{display:block;color:#a5aec8;font-size:10px}.org strong{display:block;font-size:12px}.nav-group{margin-bottom:15px}.nav-title{padding:0 10px 6px;color:#a0aac5;font-size:9px;font-weight:750;text-transform:uppercase;letter-spacing:1.25px}.nav-btn{border:0;background:none;display:flex;align-items:center;gap:10px;padding:7px 10px;width:100%;text-align:left;border-radius:6px;font-size:12px;font-weight:600;min-height:32px;color:#bdc5dc}.nav-btn:hover,.nav-btn.active{background:#282d48;color:#fff}.nav-btn.active{box-shadow:inset 3px 0 #ad9dff;background:#302c55}.nav-btn .glyph{width:15px;text-align:center;color:#aeb8d8;font-size:15px;line-height:1}.nav-btn.active .glyph{color:#c7bbff}.nav-count{margin-left:auto;color:#dcd3ff;background:#413866;padding:1px 5px;border-radius:4px;font-size:10px}.sidebar-foot{margin-top:auto;border-top:1px solid #2e3551;padding:12px 7px 2px;display:flex;gap:8px;align-items:center;font-size:11px;color:#aab5d0}
+.workspace{min-width:0}#top{height:61px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 28px}.crumb{display:flex;align-items:center;gap:9px;font-size:12px;min-width:0}.crumb strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.crumb .slash{color:#a6acc0}.top-actions,.row,.inline{display:flex;align-items:center;gap:9px}.row{flex-wrap:wrap}.top-actions{flex:none}.avatar{display:inline-grid;place-items:center;background:#eae6ff;color:#5040a3;border-radius:8px;width:29px;height:29px;font-size:11px;font-weight:800;flex:none}.badge{white-space:nowrap;display:inline-flex;align-items:center;gap:5px;border-radius:5px;padding:4px 7px;background:#eef0f6;color:#505970;font-size:11px;line-height:1.1;font-weight:700}.badge.green{background:var(--green-bg);color:var(--green)}.badge.violet{background:var(--violet-bg);color:var(--violet-dark)}.badge.amber{background:var(--amber-bg);color:var(--amber)}.badge.red{background:var(--red-bg);color:var(--red)}.dot{height:6px;width:6px;background:#14a880;border-radius:50%;display:inline-block;flex:none}.mono-key{color:var(--muted);background:#eef0f6;border-radius:4px;padding:1px 4px;font-size:10px}.mobile-nav{display:none!important}
+#filters{background:#fff;border-bottom:1px solid var(--line);padding:10px 28px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}.filter-right{margin-left:auto}.control,.btn,input[type=text],input[type=number],input[type=search],select{border:1px solid #dce1ec;background:#fff;border-radius:7px;padding:7px 10px;color:var(--ink);min-height:34px;font-size:12px;font-weight:600}.control{display:flex;align-items:center;gap:6px}.control select{border:0;padding:0 1px;min-width:50px;min-height:0}.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;line-height:1.2;white-space:nowrap}.btn:hover{background:#f0eefc;border-color:#cbc3f7}.btn.primary{background:var(--violet);color:#fff;border-color:var(--violet)}.btn.primary:hover{background:var(--violet-dark)}.btn.danger{color:var(--red);border-color:#edc9d0}.btn.quiet{background:none;border-color:transparent}.btn.icon{min-width:34px;padding:5px}.link,.text-btn{border:0;background:none;padding:0;color:var(--violet-dark);text-align:left;font-weight:750;font-size:inherit}.link:hover,.text-btn:hover{text-decoration:underline}.text-btn{color:var(--ink)}.search-label{color:var(--muted);font-weight:500}
+#content{max-width:1680px;margin:auto;padding:27px 28px 38px}.pagehead{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;margin-bottom:18px}.pagehead p{color:var(--muted);margin-top:8px;font-size:13px;line-height:1.4}.pagehead .heading-line{display:flex;align-items:center;gap:10px}.eyebrow{font-size:10px;text-transform:uppercase;letter-spacing:1.35px;font-weight:800;color:var(--violet-dark);margin-bottom:8px}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:13px}.card,.panel{border:1px solid var(--line);border-radius:var(--radius);background:var(--white);box-shadow:0 1px 2px #17214406;min-width:0}.card{padding:14px 15px}.kpi-label{color:var(--muted);font-size:12px;font-weight:650}.kpi-value{font-size:29px;line-height:1.24;margin-top:4px;font-variant-numeric:tabular-nums;letter-spacing:-1.15px;font-weight:800}.kpi-note{min-height:17px;font-size:11px;color:var(--muted);margin-top:6px;line-height:1.4}.card.accent .kpi-value{color:var(--violet-dark)}.card.accent{background:#fbfaff;border-color:#dfd8ff}.panel{padding:16px;margin-bottom:13px}.panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}.panel-head .helper{margin-top:3px}.panels{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(250px,1fr);gap:13px}.panels.equal{grid-template-columns:repeat(2,minmax(0,1fr))}.panels>.panel{min-width:0}.legend{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:11px;color:var(--muted)}.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}.chart{height:205px;position:relative}.chart canvas{display:block;width:100%;height:100%;border-radius:5px}.plot-tip{position:absolute;top:6px;right:7px;background:#20253d;color:#fff;padding:6px 9px;border-radius:6px;font-size:11px;pointer-events:none}.chart-table{margin-top:6px;color:var(--muted);font-size:11px}.chart-table summary,.disclosure summary{cursor:pointer}.bars{display:grid;gap:13px}.bar-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;font-size:12px}.bar{height:6px;border-radius:8px;background:#edf0f7;overflow:hidden}.bar span{display:block;height:100%;border-radius:8px;background:var(--violet)}.bar-note,.split-line{margin-top:13px;padding-top:11px;border-top:1px solid var(--line);display:flex;align-items:center;flex-wrap:wrap;gap:8px;justify-content:space-between;font-size:12px}
+.op-list{display:grid;gap:0}.op{display:flex;align-items:flex-start;gap:9px;padding:10px 0;border-bottom:1px solid var(--line)}.op:first-child{padding-top:0}.op:last-child{border-bottom:0;padding-bottom:0}.op .op-text{min-width:0;flex:1}.op .helper{font-size:11px;margin-top:3px}.op-icon{display:grid;place-items:center;flex:none;width:29px;height:29px;border-radius:7px;background:var(--violet-bg);color:var(--violet-dark);font-weight:800}.op-icon.warn{background:var(--amber-bg);color:var(--amber)}.op-money{text-align:right;white-space:nowrap;font-size:12px;color:var(--green);font-weight:800}.op-money small{color:var(--muted);font-size:10px;font-weight:600}
+.table-wrap{overflow:auto;max-width:100%}.table{border-collapse:collapse;width:100%;font-size:12px;text-align:left}.table th,.table td{padding:9px 9px;border-bottom:1px solid var(--line);vertical-align:middle}.table th{color:var(--muted);background:#f8f9fc;white-space:nowrap;font-size:11px;font-weight:750}.table tbody tr:last-child td{border-bottom:0}.table tbody tr:hover{background:#faf9ff}.table td:first-child{min-width:110px}.table .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.empty{background:#f7f8fc;border:1px dashed #dce0eb;padding:18px;border-radius:8px;color:var(--muted);font-size:13px}
+.tabs{display:flex;overflow:auto;gap:7px;padding:1px 0 10px;margin-bottom:10px;border-bottom:1px solid var(--line)}.tab{border:0;background:none;padding:7px 9px;white-space:nowrap;border-radius:6px;font-size:12px;font-weight:700;color:var(--muted)}.tab.active,.tab:hover{color:var(--violet-dark);background:var(--violet-bg)}.project-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.project-card{padding:16px}.project-card .title{display:flex;align-items:center;gap:10px}.project-card p{margin-top:5px}.mini-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0}.mini-stats strong{display:block;margin-bottom:2px;font-size:17px}.tags{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.tag{padding:5px 8px;border-radius:5px;border:1px solid #e2ddf8;background:#f7f5ff;color:var(--violet-dark);font-size:11px;font-weight:700}
+dialog{margin:0 0 0 auto;height:100%;max-height:100%;width:min(635px,100%);max-width:100%;padding:0;border:0;background:var(--paper);color:var(--ink);box-shadow:-15px 0 48px #16183137}dialog::backdrop{background:#1618317d}.drawer-head{position:sticky;top:0;z-index:1;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:20px;background:#fff;border-bottom:1px solid var(--line)}.drawer-head h2{font-size:23px;line-height:1.15}.drawer-head p{margin-top:6px}.drawer-body{padding:17px 19px 24px}.drawer-body .panel{padding:13px}.drawer-body .cards{grid-template-columns:repeat(2,minmax(0,1fr))}.code{background:#1b2037;color:#eeeafb;border-radius:8px;padding:12px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.55 "SFMono-Regular",Consolas,monospace;margin:8px 0 0}.form{display:grid;gap:10px}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.field{display:grid;gap:4px;align-content:start;font-size:12px;color:var(--muted);font-weight:700}.field input,.field select{width:100%}.field input[type=range]{accent-color:var(--violet)}.callout{padding:10px 11px;background:#f1eeff;color:#45379b;border-radius:7px;font-size:12px;line-height:1.5;margin:9px 0}.callout.warn{background:var(--amber-bg);color:var(--amber)}.callout.good{background:var(--green-bg);color:var(--green)}.pager{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:11px;color:var(--muted);font-size:12px}
+#toast{position:fixed;bottom:17px;right:17px;max-width:calc(100vw - 34px);background:#20253d;color:#fff;border-radius:8px;padding:10px 13px;z-index:9;font-size:12px;box-shadow:0 6px 20px #181a3540;pointer-events:none}#toast:empty{display:none}.search-results{margin-top:10px;display:grid;gap:5px}.search-results button{justify-content:flex-start;text-align:left;white-space:normal}.search-results button span{margin-left:auto}.footer-note{font-size:11px;color:var(--muted);line-height:1.4;margin-top:5px}
+@media(max-width:1160px){#layout{grid-template-columns:188px minmax(0,1fr)}#top,#filters{padding-inline:18px}#content{padding-inline:18px}.cards{gap:8px}.kpi-value{font-size:24px}.card{padding:12px}.filter-right{margin-left:0}}
+@media(max-width:870px){.panels{grid-template-columns:minmax(0,1fr)}.panels.equal{grid-template-columns:repeat(2,minmax(0,1fr))}.project-grid{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}#sidebar{padding:15px 9px}h1{font-size:31px}}
+@media(max-width:650px){#layout{display:block}#sidebar{display:none;position:fixed;top:0;left:0;bottom:0;width:222px;z-index:6;box-shadow:0 0 0 100vmax #11142770}#sidebar.open{display:flex}.mobile-nav{display:inline-flex!important}#top,#filters{padding-inline:11px}#top{height:52px}#content{padding:18px 11px 25px}.crumb .brand-crumb,.crumb .slash,.search-label,.top-actions .mono-key{display:none}.pagehead{align-items:flex-start}.pagehead h1{font-size:27px}.pagehead p{font-size:12px}.panels.equal{grid-template-columns:1fr}.panel{padding:12px}.chart{height:185px}.kpi-value{font-size:23px}.drawer-body{padding:11px}.drawer-head{padding:14px}.formgrid{grid-template-columns:1fr}.badge{white-space:normal}}
+@media(prefers-reduced-motion:no-preference){.btn,.nav-btn{transition:background .13s,color .13s}dialog[open]{animation:enter .15s ease-out}@keyframes enter{from{transform:translateX(30px);opacity:.6}to{transform:translateX(0);opacity:1}}}
+@media(max-width:650px){.pagehead{display:grid;gap:11px}.pagehead>.row{justify-content:flex-start}.control{max-width:100%}.panel-head form{flex-wrap:wrap}.drawer-head .btn{flex:none}}
+</style>
+<style id="gauge-site-demo-banner-style">
+.gauge-site-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 18px;background:#0e1411;color:#e6ede8;font:600 12.5px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;border-bottom:1px solid #2e3a32}
+.gauge-site-bar a{color:#9ed5b8;text-decoration:none}
+.gauge-site-bar a:hover{text-decoration:underline}
+.gauge-site-pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;background:#1e372a;color:#aee2c8;font-size:11px;font-weight:700}
+</style>
+</head>
+<body>
+<div class="gauge-site-bar" role="region" aria-label="Gauge interactive demo header">
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+    <a href="./index.html">← Back to Gauge overview</a>
+    <span class="gauge-site-pill">Synthetic Demo Workspace</span>
+    <span style="color:#a3b2a9;">Runs 100% locally in your browser · Zero personal or customer telemetry</span>
+  </div>
+  <a href="./index.html#pilot">Run Private 5-Min Pilot →</a>
+</div>
+<a class="skip" href="#content">Skip to dashboard</a>
+<div id="layout">
+  <aside id="sidebar" aria-label="Workspace navigation"></aside>
+  <section class="workspace">
+    <header id="top"></header>
+    <section id="filters" aria-label="Dashboard filters"></section>
+    <main id="content" tabindex="-1"></main>
+  </section>
+</div>
+<dialog id="detail" aria-labelledby="dialog-title"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>'use strict';
+
+const DAY = 86400000;
+const END = Date.UTC(2026, 10, 25);
+const seedProjects = [
+  { id:'support', name:'Customer Support AI', icon:'S', color:'#7362ea', team:'engineering', owner:'avery', budget:1050, description:'Resolve customer conversations and route escalations.', version:'2.4.1' },
+  { id:'code', name:'Code Automation', icon:'C', color:'#468cda', team:'engineering', owner:'jules', budget:850, description:'Review changes and run developer automation.', version:'3.1.0' },
+  { id:'docs', name:'Document Intelligence', icon:'D', color:'#00aa8b', team:'operations', owner:'morgan', budget:820, description:'Extract structured fields and validate documents.', version:'1.8.2' },
+  { id:'research', name:'Internal Research', icon:'R', color:'#ed9c45', team:'research-team', owner:'taylor', budget:680, description:'Retrieve evidence and synthesize internal briefs.', version:'1.5.0' }
+];
+const teams = [
+  {id:'engineering',name:'Engineering',description:'Owns customer support AI and developer automation.'},
+  {id:'operations',name:'Operations',description:'Owns extraction and document processing.'},
+  {id:'research-team',name:'Research',description:'Owns internal knowledge workflows.'}
+];
+const users = [
+  {id:'avery',name:'Avery Chen',team:'engineering',description:'Support platform lead'},
+  {id:'jules',name:'Jules Park',team:'engineering',description:'Developer experience lead'},
+  {id:'morgan',name:'Morgan Shah',team:'operations',description:'Document systems owner'},
+  {id:'taylor',name:'Taylor Reed',team:'research-team',description:'Research automation owner'}
+];
+const providers = [
+  {id:'openai',name:'OpenAI',description:'Metered inference · US'},
+  {id:'anthropic',name:'Anthropic',description:'Metered inference · US'},
+  {id:'openrouter',name:'OpenRouter',description:'Metered inference · US'}
+];
+const models = [
+  {id:'frontier',name:'Frontier Large',provider:'openai',rates:[8,1.2,8,32],description:'High-capability reasoning and tool use.'},
+  {id:'versatile',name:'Versatile Sonnet',provider:'anthropic',rates:[5,0.5,6.25,25],description:'General-purpose agent and tool use.'},
+  {id:'compact',name:'Compact Mini',provider:'openai',rates:[1.4,0.2,1.4,6],description:'Low-latency classification and extraction.'},
+  {id:'flash',name:'Open Flash',provider:'openrouter',rates:[0.7,0.12,0.7,3],description:'Open-weight candidate for constrained workloads.'}
+];
+const workflows = [
+  ['resolve','Resolve ticket','support','support-agent','frontier',.987],
+  ['classify','Triage conversation','support','triage-agent','compact',.984],
+  ['review','Review pull request','code','review-agent','versatile',.962],
+  ['triage','Triage CI failure','code','build-agent','frontier',.971],
+  ['extract','Extract document fields','docs','extract-agent','frontier',.992],
+  ['validate','Validate document schema','docs','extract-agent','compact',.993],
+  ['brief','Generate research brief','research','research-agent','versatile',.976],
+  ['retrieve','Retrieve citations','research','research-agent','flash',.984]
+].map(([id,name,project,agent,model,quality])=>({id,name,project,agent,model,quality,description:'Instrumented application workflow.'}));
+const agents = [
+  ['support-agent','Resolution agent'],['triage-agent','Triage agent'],['review-agent','Review agent'],
+  ['build-agent','Build assistant'],['extract-agent','Extraction agent'],['research-agent','Research agent']
+].map(([id,name])=>({id,name,description:'Application-owned agent with shared telemetry across workflows.'}));
+const environments = [{id:'production',name:'Production'},{id:'staging',name:'Staging'}];
+const entities = {project:seedProjects,workflow:workflows,agent:agents,model:models,user:users,team:teams,provider:providers,env:environments};
+const kinds = {project:'Projects',workflow:'Workflows',agent:'Agents',model:'Models',user:'Users',team:'Departments',provider:'Providers',env:'Environments'};
+const get = (kind,id) => entities[kind]?.find(x=>x.id===id);
+const label = (kind,id) => get(kind,id)?.name ?? id ?? 'Unattributed';
+
+function rng(seed) {
+  return () => {
+    seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+}
+const random = rng(61378);
+const executions = [];
+const ledger = [];
+for (let ago=59; ago>=0; ago--) {
+  const date = END - ago*DAY;
+  workflows.forEach((workflow, wi) => {
+    const project = get('project',workflow.project);
+    const activity = Math.max(2, Math.round((wi%2===0?15:7) * (1 + .25*Math.sin(ago*.64+wi) + .19*Math.cos(ago*.23) + (30-ago)*.008)));
+    for (let n=0; n<activity; n++) {
+      const id = 'EX-' + String(executions.length+10001);
+      const env = n%9===0?'staging':'production';
+      const version = ago<8 && project.id==='code'?'3.1.0':project.id==='code'?'3.0.4':project.version;
+      const time = date+Math.floor(random()*86400)*1000;
+      const burst = workflow.id==='review' && ago<8;
+      const retry = random()<(burst?.34:.095);
+      const success = random()<workflow.quality-(burst?.03:0);
+      const attributes = {project:project.id, workflow:workflow.id, agent:workflow.agent, user:project.owner, team:project.team, env, time, version};
+      const spans = [];
+      const steps = [
+        ['Prepare inputs','tool',null],
+        ['Generate response','inference',workflow.model],
+        ...(retry?[['Retry after validation','inference',workflow.model]]:[]),
+        ['Validate result','inference',wi%2?'flash':'compact']
+      ];
+      steps.forEach(([name,type,model],index)=>{
+        const inference = type==='inference';
+        const input = inference ? Math.round((35000 + random()*220000)*(wi%2?.64:1.4)*(index===1?1:.42)) : 0;
+        const cached = Math.round(input*(random()*.40+(project.id==='support'?.08:.25)));
+        const written = model==='versatile'?Math.round(input*.06):0;
+        const fresh = input-cached-written;
+        const output = inference?Math.round((2500+random()*10500)*(index===1?1:.28)):0;
+        const latency = inference?Math.round(175+random()*1350+(index===1?310:0)):Math.round(45+random()*200);
+        const provider = get('model',model)?.provider;
+        const rates = get('model',model)?.rates ?? [0,0,0,0];
+        const micros = [fresh,cached,written,output].reduce((sum,count,k)=>sum+Math.round(count*rates[k]),0);
+        const row = {...attributes, id:id+'-'+(index+1), execution:id, name,type, model,provider,input,cached,written,fresh,output,latency,micros,
+          status: index===1&&retry || index===steps.length-1&&!success?'Error':'OK',
+          rateCard:'demo-2026-11-v1', source:'SDK estimate'};
+        spans.push(row);
+        if (inference) ledger.push(row);
+      });
+      const latency = spans.reduce((a,b)=>a+b.latency,0);
+      executions.push({...attributes,id,spans,success,retry,latency,quality:success?+(93+random()*7).toFixed(2):+(57+random()*32).toFixed(2)});
+    }
+  });
+}
+
+const opportunities = [
+  {id:'REC-1042', project:'docs', workflow:'extract', type:'Model routing', title:'Right-size document extraction', savings:420, confidence:'High', effort:'Low', risk:'Low', state:'Validated',
+    evidence:'The premium model handles 1,240 schema-constrained cases in the replay fixture. A smaller model passed the same field-level checks.',
+    before:'model: frontier-large\nfallback: none', after:'model: compact-mini\nfallback: frontier-large\ncanary: 5%', base:[.143,99.2,1320,.8], candidate:[.061,99.0,980,.9]},
+  {id:'REC-1048', project:'support', workflow:'resolve', type:'Prompt caching', title:'Cache the support prompt prefix', savings:270, confidence:'High', effort:'Low', risk:'Low', state:'Detected',
+    evidence:'Volatile request metadata appears before reusable instructions. A stable prefix can increase the proportion of cached reads.',
+    before:'prompt_order: [request, instructions, history]', after:'prompt_order: [instructions, request, history]\ncache_policy: stable_prefix', base:[.175,98.6,1620,1.4], candidate:[.112,98.6,1390,1.4]},
+  {id:'REC-1051', project:'code', workflow:'review', type:'Retry policy', title:'Stop retrying invalid tool requests', savings:190, confidence:'High', effort:'Medium', risk:'Medium', state:'Detected',
+    evidence:'Review traces show validation errors being retried under the same policy as transient provider errors.',
+    before:'retry: all_errors\nmax_attempts: 5', after:'retry: transient_only\nmax_attempts: 2\nvalidate_tool_args: true', base:[.188,97.1,2020,2.9], candidate:[.126,97.0,1540,3.0]},
+  {id:'REC-1054', project:'research', workflow:'brief', type:'Context & memory', title:'Trim duplicated retrieval context', savings:95, confidence:'Medium', effort:'Medium', risk:'Medium', state:'Detected',
+    evidence:'Multiple retrieval stages include the same documents. The aggressive candidate drops citations on longer cases.',
+    before:'retrieval_limit: 24\ndedupe: false', after:'retrieval_limit: 8\ndedupe: true', base:[.098,97.7,1160,2.3], candidate:[.071,96.6,940,3.4]},
+  {id:'REC-1057', project:'docs', workflow:'validate', type:'Batching', title:'Batch schema validation for offline jobs', savings:65, confidence:'Medium', effort:'Medium', risk:'Low', state:'Detected',
+    evidence:'Non-interactive validation calls can be grouped while preserving document-level outcomes.',
+    before:'validation_mode: synchronous', after:'validation_mode: batch\nwindow: 10m', base:[.047,99.3,800,.7], candidate:[.032,99.3,850,.7]},
+  {id:'REC-1060', project:'code', workflow:'triage', type:'Workflow design', title:'Replace a classification step with rules', savings:55, confidence:'Medium', effort:'High', risk:'Medium', state:'Detected',
+    evidence:'A portion of known CI failure signatures can be classified directly before invoking an inference model.',
+    before:'classifier: model', after:'classifier: rules_then_model', base:[.104,97.4,1500,2.6], candidate:[.082,97.3,1200,2.7]}
+];
+const metrics = [
+  {key:'task.duration',name:'Task duration',kind:'Histogram',unit:'ms',formula:'duration',owner:'Platform',threshold:2400},
+  {key:'task.succeeded',name:'Successful tasks',kind:'Counter',unit:'tasks',formula:'success',owner:'Platform',threshold:0},
+  {key:'support.ticket.resolved',name:'Tickets resolved',kind:'Counter',unit:'tickets',formula:'success',owner:'Support',project:'support',threshold:0},
+  {key:'document.field.quality',name:'Field extraction quality',kind:'Histogram',unit:'%',formula:'quality',owner:'Operations',project:'docs',threshold:98},
+  {key:'finops.cost_per_success',name:'Cost per successful task',kind:'Derived',unit:'USD',formula:'unitCost',owner:'Finance',threshold:3},
+  {key:'finops.cache_read_share',name:'Cached input share',kind:'Derived',unit:'%',formula:'cache',owner:'Platform',threshold:50},
+  {key:'agent.retry_share',name:'Retry share',kind:'Derived',unit:'%',formula:'retry',owner:'Platform',threshold:10}
+];
+const integrations = [
+  {id:'python',name:'Python SDK',type:'Instrumentation',state:'Healthy',latency:'18 s',detail:'Workflow spans, provider calls and custom business metrics'},
+  {id:'otel',name:'OpenTelemetry Collector',type:'Collector',state:'Healthy',latency:'24 s',detail:'Opt-in metadata ingestion and local filtering'},
+  {id:'openai',name:'OpenAI billing',type:'Provider',state:'Healthy',latency:'2 h',detail:'Sample usage and billed-cost reconciliation'},
+  {id:'anthropic',name:'Anthropic billing',type:'Provider',state:'Delayed',latency:'14 h',detail:'Demo invoice import is waiting for a refresh'},
+  {id:'openrouter',name:'OpenRouter usage',type:'Provider',state:'Healthy',latency:'4 min',detail:'Sample gateway usage import'},
+  {id:'workstation',name:'Workstation collector',type:'Collector',state:'Planned',latency:'—',detail:'Opt-in local agent and tooling sessions'},
+  {id:'cloud',name:'Cloud cost allocation',type:'Roadmap',state:'Planned',latency:'—',detail:'Compute, storage and idle capacity'},
+  {id:'figma',name:'Figma and SaaS licenses',type:'Roadmap',state:'Planned',latency:'—',detail:'Seat utilization and renewal workflow'}
+];
+const alerts = [
+  {id:'ALT-201',project:'code',title:'Retry volume increased after deployment',severity:'High',description:'Review pull request · v3.1.0 · correlated with retry policy',link:'REC-1051'},
+  {id:'ALT-202',project:'support',title:'Cache utilization below target',severity:'Medium',description:'Resolve ticket · stable prefix coverage is low',link:'REC-1048'},
+  {id:'ALT-203',title:'Billing import is delayed',severity:'Medium',description:'Anthropic billing · latest simulated import is 14 hours old',connector:'anthropic'}
+];
+
+const sum = (items, key) => items.reduce((total,item)=>total+item[key],0);
+const ratio = (numerator,denominator) => denominator?numerator/denominator:null;
+const percent = (numerator,denominator) => denominator?100*numerator/denominator:null;
+const p95 = items => items.length?items.map(e=>e.latency).sort((a,b)=>a-b)[Math.ceil(.95*items.length)-1]:null;
+
+const filterDims = ['env','project','workflow','agent','model','user','team','provider'];
+const rowIndex = new Map(executions.map(item=>[item.id,item]));
+
+function queryLedger(filters={},extra={},offset=0,days=30) {
+  const bounds = {...filters,...extra};
+  const end = END-offset*DAY;
+  const start = end-(days-1)*DAY;
+  const incompatible = filterDims.some(key=>extra[key]&&filters[key]&&extra[key]!==filters[key]);
+  const rows = incompatible?[]:ledger.filter(item=>item.time>=start&&item.time<end+DAY&&filterDims.every(key=>!bounds[key]||item[key]===bounds[key]));
+  const ids = new Set(rows.map(item=>item.execution));
+  const runs = [...ids].map(id=>rowIndex.get(id));
+  return {rows,runs,start,end};
+}
+
+function stats({rows,runs}) {
+  const spend = sum(rows,'micros')/1e6;
+  const done = runs.filter(run=>run.success).length;
+  return {spend,done,runs:runs.length,calls:rows.length, input:sum(rows,'input'), cached:sum(rows,'cached'), written:sum(rows,'written'),
+    fresh:sum(rows,'fresh'), output:sum(rows,'output'), cache:percent(sum(rows,'cached'),sum(rows,'input')),
+    success:percent(done,runs.length), retry:percent(runs.filter(run=>run.retry).length,runs.length),
+    callError:percent(rows.filter(row=>row.status==='Error').length,rows.length),
+    unit:ratio(spend,done),p95:p95(runs)};
+}
+
+function groups(scope,key) {
+  const buckets = new Map();
+  for (const row of scope.rows) {
+    const id = row[key] ?? 'unattributed';
+    if (!buckets.has(id)) buckets.set(id,{rows:[],ids:new Set()});
+    buckets.get(id).rows.push(row);
+    buckets.get(id).ids.add(row.execution);
+  }
+  return [...buckets].map(([id,bucket])=>({id,name:label(key,id),...stats({rows:bucket.rows,runs:[...bucket.ids].map(id=>rowIndex.get(id))})}))
+    .sort((a,b)=>b.spend-a.spend);
+}
+
+const $ = selector => document.querySelector(selector);
+const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+const dollars = (n, fraction=0) => n==null?'—':n.toLocaleString('en-US',{style:'currency',currency:'USD',minimumFractionDigits:fraction,maximumFractionDigits:fraction});
+const count = n => n==null?'—':n.toLocaleString('en-US');
+const pct = n => n==null?'—':n.toFixed(1)+'%';
+const ms = n => n==null?'—':count(Math.round(n))+' ms';
+const dayFormat = new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
+const timeFormat = new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'UTC'});
+const storageKey = 'gauge-demo-1';
+
+function loadLocal() {
+  try { return JSON.parse(localStorage.getItem(storageKey)) || {}; } catch { return {}; }
+}
+
+const local = {recommendations:{}, audit:[], budgets:{}, metrics:[], projects:[], acknowledgments:{}, connectors:{}, settings:{external:false,maxCanary:5,retention:30},...loadLocal()};
+const access = {
+  owner:{name:'Workspace owner',actor:'Avery Chen',actions:['*']},
+  engineer:{name:'Project engineer',actor:'Jules Park',actions:['replay','metric','alert']},
+  finance:{name:'Finance analyst',actor:'Morgan Shah',actions:['budget','verify','alert']},
+  viewer:{name:'Viewer',actor:'Taylor Reed',actions:[]}
+};
+const can = action => access[state.role].actions.some(item=>item==='*'||item===action);
+entities.project=[...seedProjects,...local.projects];
+const state = {
+  page:'overview', entity:null, tab:'Overview', drawer:null, mobile:false, role:'owner',
+  days:30, env:'', project:'', workflow:'', agent:'', model:'', user:'', team:'', provider:'',
+  group:'project', usageView:'Breakdown', recStatus:'All', recSort:'Savings', tablePage:0, traceQuery:'', chartMetric:'spend'
+};
+const recIndex = new Map(opportunities.map(item=>[item.id,item]));
+const PAGE_SIZE = 14;
+const navigation = [
+  ['Workspace',[['overview','◫','Overview'],['projects','▣','Projects'],['usage','▤','Usage explorer'],['recommendations','✦','Recommendations']]],
+  ['Explore',[['workflow','⌁','Workflows'],['agent','⌘','Agents'],['model','◇','Models'],['user','♙','Users'],['team','▥','Departments'],['traces','≋','Executions & traces']]],
+  ['Manage',[['evaluations','⧉','Evaluations'],['metrics','∿','Metric registry'],['budgets','◴','Budgets & policies'],['alerts','♢','Alerts'],['integrations','⊞','Integrations'],['activity','≡','Audit log'],['settings','⚙','Settings']]]
+];
+const navNames = Object.fromEntries(navigation.flatMap(([,items])=>items.map(([id,,name])=>[id,name])));
+const el = {sidebar:$('#sidebar'), top:$('#top'), filters:$('#filters'), content:$('#content'), dialog:$('#detail'), toast:$('#toast')};
+let toastTimer;
+let selectedPlot = 0;
+let activeChart = null;
+let drawerReturnFocus = null;
+
+function save() {
+  try { localStorage.setItem(storageKey,JSON.stringify(local)); } catch { /* Prototype also works without persistence. */ }
+}
+
+function scoped(extra={},offset=0,days=state.days) {
+  return queryLedger(state,extra,offset,days);
+}
+
+const localRec = item => ({status:item.state,...local.recommendations[item.id]});
+const statusOf = item => localRec(item).status;
+const verifiedTotal = items => items.reduce((total,item)=>total+(localRec(item).verification?.net||0),0);
+const evalPass = item => {
+  const [,q,l,e] = item.base, [,cq,cl,ce] = item.candidate;
+  return cq>=q-.500001 && cl<=l*1.1 && ce<=e+.500001;
+};
+const priority = item => !['Dismissed','Blocked','Live','Rolled back'].includes(statusOf(item));
+function linkedOpportunities(scope,extra={}) {
+  const pairs = new Set(scope.rows.map(row=>row.workflow));
+  return opportunities.filter(item=>pairs.has(item.workflow)&&(!extra.project||item.project===extra.project));
+}
+
+function audit(action,target,detail) {
+  local.audit.unshift({action,target,detail,time:new Date().toISOString(),actor:access[state.role].actor});
+  save();
+}
+
+function notify(message) {
+  clearTimeout(toastTimer);
+  el.toast.textContent = message;
+  toastTimer = setTimeout(()=>el.toast.textContent='',3000);
+}
+
+function badge(text,style='') { return '<span class="badge '+style+'">'+escapeHtml(text)+'</span>'; }
+function statusBadge(status) {
+  const styles = {Validated:'green',Approved:'green',Live:'green',Healthy:'green',Canary:'violet',Detected:'violet',Delayed:'amber',Blocked:'red','Rolled back':'amber',High:'red',Medium:'amber',Low:'green'};
+  return badge(status, styles[status]||'');
+}
+function button(text,action, data={},cls='btn',attrs='') {
+  const permission = {
+    'rec-transition':data.next==='replay'?'replay':'rollout',
+    'verify-savings':'verify','alert-toggle':'alert','connector-action':'connector','reset-demo':'policy'
+  }[action] || (action==='drawer'?{'budget':'budget','metric-new':'metric','project-new':'project','reset':'policy'}[data.kind]:null);
+  if(permission&&!can(permission)) attrs+=' disabled title="Unavailable for this demo role"';
+  return '<button class="'+cls+'" data-action="'+action+'" '+Object.entries(data).map(([key,value])=>'data-'+key+'="'+escapeHtml(value)+'"').join(' ')+' '+attrs+'>'+text+'</button>';
+}
+const eLink = (kind,id,text=label(kind,id),cls='link') => button(escapeHtml(text),'entity',{kind,id},cls);
+const dLink = (kind,id,text,cls='link') => button(escapeHtml(text),'drawer',{kind,id},cls);
+const goButton = (page,text,cls='btn') => button(escapeHtml(text),'navigate',{page},cls);
+const empty = text=>'<div class="empty">'+escapeHtml(text)+'</div>';
+const options = (items,current) => items.map(([id,name])=>'<option value="'+escapeHtml(id)+'" '+(String(id)===String(current)?'selected':'')+'>'+escapeHtml(name)+'</option>').join('');
+function select(id,items,current,labelText) {
+  return '<select id="'+id+'" aria-label="'+labelText+'">'+options(items,current)+'</select>';
+}
+function heading(title,desc,actions='',eyebrow='') {
+  return '<div class="pagehead"><div>'+(eyebrow?'<div class="eyebrow">'+eyebrow+'</div>':'')+
+    '<h1>'+escapeHtml(title)+'</h1><p>'+desc+'</p></div>'+(actions?'<div class="row">'+actions+'</div>':'')+'</div>';
+}
+function panel(title,body,{aside='',sub='',id=''}={}) {
+  return '<section class="panel" '+(id?'id="'+id+'"':'')+'><div class="panel-head"><div><h2>'+title+'</h2>'+(sub?'<p class="helper">'+sub+'</p>':'')+'</div>'+aside+'</div>'+body+'</section>';
+}
+function card(labelText,value,note='',accent=false) {
+  return '<div class="card'+(accent?' accent':'')+'"><div class="kpi-label">'+labelText+'</div><div class="kpi-value">'+value+'</div><div class="kpi-note">'+note+'</div></div>';
+}
+const cards = (...items) => '<div class="cards">'+items.join('')+'</div>';
+function table(headers,rows) {
+  return rows.length?'<div class="table-wrap"><table class="table"><thead><tr>'+
+    headers.map(h=>'<th scope="col" class="'+(h.startsWith('#')?'num':'')+'">'+escapeHtml(h.replace(/^#/,''))+'</th>').join('')+'</tr></thead><tbody>'+
+    rows.map(row=>'<tr>'+row.map((value,i)=>'<td class="'+(headers[i]?.startsWith('#')?'num':'')+'">'+value+'</td>').join('')+'</tr>').join('')+
+    '</tbody></table></div>':empty('No records match this scope.');
+}
+function spendBars(list,kind,total) {
+  return list.length?'<div class="bars">'+list.map((item,index)=>{
+    const share=percent(item.spend,total)||0, color=get(kind,item.id)?.color||['#715ce2','#6b9afb','#18aa8c','#e4a055'][index%4];
+    return '<div><div class="bar-top">'+eLink(kind,item.id,item.name,'text-btn')+'<span class="amount">'+dollars(item.spend)+'</span></div><div class="bar" aria-label="'+pct(share)+' of filtered spend"><span style="width:'+share+'%;background:'+color+'"></span></div></div>';
+  }).join('')+'</div>':empty('No spend for these filters.');
+}
+
+function nav() {
+  const active = state.page==='entity'?(state.entity.kind==='project'?'projects':state.entity.kind):state.page;
+  const open = linkedOpportunities(scoped()).filter(priority).length;
+  el.sidebar.classList.toggle('open',state.mobile);
+  el.sidebar.innerHTML = '<div class="brand"><span class="mark" aria-hidden="true"><i></i></span>Gauge'+button('×','mobile',{},'btn icon mobile-nav','aria-label="Close navigation"')+'</div>'+
+    '<div class="org"><span class="avatar">A</span><div><strong>Acme Technologies</strong><small>Demo workspace</small></div></div>'+
+    navigation.map(([name,items])=>'<div class="nav-group"><div class="nav-title">'+name+'</div>'+items.map(([id,icon,title])=>button(
+      '<span class="glyph" aria-hidden="true">'+icon+'</span>'+title+(id==='recommendations'&&open?'<span class="nav-count">'+open+'</span>':''),
+      'navigate',{page:id},'nav-btn'+(id===active?' active':''),id===active?'aria-current="page"':'')).join('')+'</div>').join('')+
+    '<div class="sidebar-foot"><i class="dot"></i> Synthetic data · USD</div>';
+  const crumb = state.page==='entity'?label(state.entity.kind,state.entity.id):navNames[state.page]||'Providers';
+  el.top.innerHTML='<div class="crumb">'+button('☰','mobile',{},'btn icon mobile-nav','aria-label="Open navigation" aria-expanded="'+state.mobile+'"')+
+    '<span class="brand-crumb muted">Workspace</span><span class="slash">/</span><strong>'+escapeHtml(crumb)+'</strong></div>'+
+    '<div class="top-actions">'+dLink('search','all','⌕ Search','btn')+' '+badge('Demo data','violet')+' '+button(access[state.role].actor.split(' ').map(part=>part[0]).join(''),'drawer',{kind:'profile',id:'account'},'avatar btn icon','aria-label="Workspace account"')+'</div>';
+}
+
+function filters() {
+  const advanced=filterDims.slice(2).filter(key=>state[key]).length;
+  const quick = filterDims.slice(0,2).map(key=>'<label class="control">'+(key==='env'?'Environment':'Project')+
+    select('f-'+key,[['','All '+kinds[key].toLowerCase()],...entities[key].map(item=>[item.id,item.name])],state[key],key==='env'?'Environment':'Project')+'</label>').join('');
+  el.filters.innerHTML = '<label class="control">Period'+select('f-days',[[7,'Last 7 days'],[14,'Last 14 days'],[30,'Last 30 days'],[60,'Last 60 days']],state.days,'Date range')+'</label>'+quick+
+    dLink('filters','advanced','Filters'+(advanced?' ('+advanced+')':''),'btn')+button('Reset','reset-filters',{},'btn quiet')+
+    '<div class="filter-right">'+button('↓ Export CSV','export',{},'btn')+'</div>';
+}
+
+function overview(scope,extra={}) {
+  const s=stats(scope);
+  const previous=stats(scoped(extra,state.days));
+  const change=state.days<=30&&previous.spend?percent(s.spend-previous.spend,previous.spend):null;
+  const linked=linkedOpportunities(scope,extra);
+  const recs=linked.filter(priority);
+  const estimates=sum(recs,'savings');
+  const byProject=groups(scope,'project');
+  activeChart=series(scope,extra);
+  const project=extra.project&&get('project',extra.project);
+  return cards(
+    card('Tracked AI spend',dollars(s.spend),change==null?'Computed from demo rate cards':'<span class="'+(change<=0?'positive':'negative')+'">'+(change>=0?'↑ ':'↓ ')+pct(Math.abs(change))+'</span> vs previous '+state.days+' days'),
+    card('Open opportunities',dollars(estimates)+'<small>/mo</small>',recs.length+' proposals · estimated',true),
+    card('Cost per successful task',dollars(s.unit,2),count(s.done)+' successful executions'),
+    card('Task success rate',pct(s.success),ms(s.p95)+' p95 runtime')
+  )+'<div class="panels">'+panel(chartConfigs[state.chartMetric].name+' over time',chartMarkup(activeChart),{sub:'Daily aggregation · UTC',aside:select('chartMetric',[['spend','Spend'],['success','Success rate'],['cache','Cache reads']],state.chartMetric,'Chart metric')})+
+    panel(project?'Cost by workflow':'Cost by project',spendBars(project?groups(scope,'workflow'):byProject,project?'workflow':'project',s.spend)+
+    '<div class="bar-note"><span class="muted">Cached input share</span><b>'+pct(s.cache)+'</b></div>',{sub:project?'Project workflows':'Allocation across the current scope',aside:project?button('Explore usage','scoped-usage',{id:project.id},'link'):goButton('usage','Explore usage','link')})+'</div>'+
+    '<div class="panels">'+panel('Top opportunities',recommendationList(recs.sort((a,b)=>b.savings-a.savings).slice(0,3)),{sub:'Estimated monthly impact by proposed change',aside:goButton('recommendations','All recommendations','link')})+
+    panel('Requires attention',alertList(alerts.filter(item=>!local.acknowledgments[item.id]&&(!item.project||byProject.some(project=>project.id===item.project))).slice(0,2),true),
+      {sub:'Open alerts and telemetry health',aside:goButton('alerts','View alerts','link')})+'</div>'+
+    '<div class="panels equal">'+panel('Budget outlook',budgetSummary(project?[project]:byProject.map(item=>get('project',item.id)).filter(Boolean)),{aside:goButton('budgets','Manage budgets','link')})+
+    panel('Data quality',table(['Measure','Value'],[['Coverage',s.calls?'100% attributed · synthetic':'—'],['Latest transaction',scope.rows.length?timeFormat.format(Math.max(...scope.rows.map(r=>r.time)))+' UTC':'—'],['Demo verified savings',verifiedTotal(linked)?dollars(verifiedTotal(linked),2)+' · simulated window':'— · verification pending'],['Cost basis','Computed · demo-2026-11-v1']]),{aside:goButton('integrations','Integrations','link')})+'</div>';
+}
+
+function series(scope,extra) {
+  const {start,end}=scope;
+  const days=Array.from({length:state.days},(_,index)=>({date:start+index*DAY,rows:[],runs:[],baseline:0}));
+  for(const row of scope.rows) days[Math.floor((row.time-start)/DAY)].rows.push(row);
+  for(const run of scope.runs) days[Math.floor((run.time-start)/DAY)].runs.push(run);
+  if(state.days<=30) {
+    const earlier=scoped(extra,state.days);
+    for(const row of earlier.rows) days[Math.floor((row.time-earlier.start)/DAY)].baseline+=row.micros/1e6;
+  }
+  return days.map(day=>({date:day.date,baseline:day.baseline,...stats(day),end}));
+}
+const chartConfigs = {
+  spend:{name:'Tracked spend', color:'#644ee0', formatter:dollars},
+  success:{name:'Task success',color:'#16866e',formatter:pct},
+  cache:{name:'Cached input share',color:'#5274dc',formatter:pct}
+};
+function chartMarkup(series) {
+  if(!series.some(point=>point.calls)) return empty('No daily telemetry matches this scope.');
+  const metric=chartConfigs[state.chartMetric];
+  const baseline=state.chartMetric==='spend'&&series.some(point=>point.baseline);
+  return '<div class="legend"><span><i style="background:'+metric.color+'"></i>'+metric.name+'</span>'+(baseline?'<span><i style="background:#aab3ca"></i>Previous period</span>':'')+'</div>'+
+    '<div class="chart"><canvas id="plot" tabindex="0" aria-label="'+metric.name+' by day. Left and right arrows show daily values."></canvas><div id="plot-tip" class="plot-tip" hidden></div></div>'+
+    '<details class="chart-table"><summary>View daily data</summary>'+table(['UTC day','#'+metric.name,...(baseline?['#Previous period']:[])],
+      series.map(point=>[dayFormat.format(point.date),metric.formatter(point[state.chartMetric]),...(baseline?[dollars(point.baseline)]:[])]))+'</details>';
+}
+function drawChart(focus=null) {
+  const canvas=$('#plot');
+  if(!canvas||!activeChart) return;
+  const width=canvas.clientWidth, height=canvas.clientHeight;
+  if(!width||!height) return;
+  const dpr=window.devicePixelRatio||1;
+  canvas.width=width*dpr;
+  canvas.height=height*dpr;
+  const ctx=canvas.getContext('2d');
+  ctx.scale(dpr,dpr);
+  const metric=state.chartMetric, cfg=chartConfigs[metric];
+  const L=49,R=11,T=15,B=26,H=height-T-B,W=width-L-R;
+  const baseline=metric==='spend'&&activeChart.some(point=>point.baseline);
+  const values=activeChart.map(point=>point[metric]);
+  const max=metric==='spend'?Math.ceil(Math.max(1,...values,...activeChart.map(point=>point.baseline))/50)*50:100;
+  const min=metric==='success'&&values.some(x=>x!=null)?Math.max(0,Math.floor(Math.min(...values.filter(x=>x!=null))/10)*10-5):0;
+  const x=i=>L+i*W/(values.length-1), y=v=>T+H-(v-min)*H/(max-min);
+  ctx.font='11px "Avenir Next",sans-serif';
+  ctx.fillStyle='#626b84';
+  ctx.textAlign='right';
+  ctx.textBaseline='middle';
+  for(let i=0;i<=4;i++) {
+    const value=min+(max-min)*i/4;
+    const yy=y(value);
+    ctx.strokeStyle='#e9ebf3';
+    ctx.beginPath(); ctx.moveTo(L,yy); ctx.lineTo(width-R,yy); ctx.stroke();
+    ctx.fillText(metric==='spend'?dollars(value):Math.round(value)+'%',L-7,yy);
+  }
+  ctx.textBaseline='top';
+  ctx.textAlign='center';
+  const ticks=width<430?4:6;
+  for(let i=0;i<=ticks;i++){
+    const index=Math.round(i*(values.length-1)/ticks);
+    ctx.fillText(dayFormat.format(activeChart[index].date),Math.min(width-18,Math.max(19,x(index))),height-B+9);
+  }
+  function line(list,color,fill=false) {
+    ctx.beginPath();
+    let connected=false;
+    list.forEach((value,index)=>{
+      if(value==null){connected=false;return;}
+      if(connected)ctx.lineTo(x(index),y(value));else ctx.moveTo(x(index),y(value));
+      connected=true;
+    });
+    ctx.strokeStyle=color;ctx.lineWidth=fill?2.4:1.5;ctx.stroke();
+    if(fill&&list.every(value=>value!=null)){
+      ctx.lineTo(x(list.length-1),y(min));ctx.lineTo(x(0),y(min));ctx.closePath();
+      const gradient=ctx.createLinearGradient(0,T,0,T+H);
+      gradient.addColorStop(0,color+'2c');gradient.addColorStop(1,color+'03');ctx.fillStyle=gradient;ctx.fill();
+    }
+  }
+  if(baseline){ctx.setLineDash([4,4]);line(activeChart.map(p=>p.baseline),'#a1abc4');ctx.setLineDash([]);}
+  line(values,cfg.color,true);
+  const item=activeChart[focus], tip=$('#plot-tip');
+  tip.hidden=!item;
+  if(item) {
+    tip.textContent=dayFormat.format(item.date)+' · '+cfg.formatter(item[metric])+(baseline?' · prior '+dollars(item.baseline):'');
+    ctx.strokeStyle='#85849f';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x(focus),T);ctx.lineTo(x(focus),T+H);ctx.stroke();
+    if(item[metric]!=null){ctx.fillStyle=cfg.color;ctx.beginPath();ctx.arc(x(focus),y(item[metric]),4,0,Math.PI*2);ctx.fill();}
+  }
+}
+function connectChart() {
+  const plot=$('#plot');
+  if(!plot) return;
+  drawChart();
+  plot.addEventListener('pointermove',event=>{
+    const box=plot.getBoundingClientRect();
+    selectedPlot=Math.min(activeChart.length-1,Math.max(0,Math.round((event.clientX-box.left-49)/(box.width-60)*(activeChart.length-1))));
+    drawChart(selectedPlot);
+  });
+  plot.addEventListener('pointerleave',()=>drawChart());
+  plot.addEventListener('blur',()=>drawChart());
+  plot.addEventListener('keydown',event=>{
+    if(!['ArrowLeft','ArrowRight'].includes(event.key)) return;
+    event.preventDefault();
+    selectedPlot=Math.min(activeChart.length-1,Math.max(0,selectedPlot+(event.key==='ArrowLeft'?-1:1)));
+    drawChart(selectedPlot);
+    $('#plot-tip').setAttribute('aria-live','polite');
+  });
+}
+
+function projectList(scope) {
+  const list=groups(scope,'project');
+  if(!['workflow','agent','model','provider'].some(key=>state[key])){
+    for(const p of local.projects.filter(p=>(!state.project||p.id===state.project)&&(!state.team||p.team===state.team)&&(!state.user||p.owner===state.user))) {
+      list.push({id:p.id,name:p.name,...stats({rows:[],runs:[]})});
+    }
+  }
+  return heading('Projects','Shared ledger, project owners and workflow health.',dLink('project-new','all','+ Register project','btn primary'))+
+    (list.length?'<div class="project-grid">'+list.map(item=>{
+      const p=get('project',item.id);
+      const related=linkedOpportunities(scope,{project:p.id}).filter(priority);
+      return '<article class="panel project-card"><div class="title"><span class="avatar" style="background:'+p.color+'23;color:'+p.color+'">'+escapeHtml(p.icon)+'</span><div><h2>'+eLink('project',p.id)+'</h2><p class="helper">'+escapeHtml(p.description)+'</p></div></div>'+
+        '<div class="mini-stats"><div><strong>'+dollars(item.spend)+'</strong><small class="muted">Tracked spend</small></div><div><strong>'+pct(item.success)+'</strong><small class="muted">Success rate</small></div><div><strong class="positive">'+dollars(sum(related,'savings'))+'</strong><small class="muted">Open potential / mo</small></div></div>'+
+        '<div class="split-line"><div class="tags">'+eLink('team',p.team,label('team',p.team),'tag link')+eLink('user',p.owner,label('user',p.owner),'tag link')+'</div>'+eLink('project',p.id,'Open project →','btn')+'</div></article>';
+    }).join('')+'</div>':empty('No projects match the current filters.'));
+}
+const projectTabs=['Overview','Usage','Workflows','Agents','Models','Metrics','Recommendations','Evaluations','Activity','Settings'];
+const entityTabs=['Overview','Usage','Executions','Recommendations'];
+function entityPage() {
+  const {kind,id}=state.entity;
+  const item=get(kind,id);
+  const extra={[kind]:id};
+  const scope=scoped(extra), s=stats(scope);
+  const recs=linkedOpportunities(scope,extra);
+  const tabs=kind==='project'?projectTabs:entityTabs;
+  const desc=escapeHtml(item.description||'')+(kind==='project'?' · '+eLink('team',item.team)+' · '+eLink('user',item.owner)+' · v'+item.version:'');
+  const tabbar='<div class="tabs" aria-label="Entity views">'+tabs.map(tab=>button(tab,'tab',{tab},'tab'+(state.tab===tab?' active':''),'aria-pressed="'+(state.tab===tab)+'"')).join('')+'</div>';
+  let body;
+  switch(state.tab) {
+    case 'Usage': body=usageBody(scope); break;
+    case 'Workflows': body=entityTable(scope,'workflow'); break;
+    case 'Agents': body=entityTable(scope,'agent'); break;
+    case 'Models': body=entityTable(scope,'model'); break;
+    case 'Metrics': body=metricsBody(scope,id); break;
+    case 'Recommendations': body=recommendationBody(recs); break;
+    case 'Evaluations': body=evaluationBody(recs); break;
+    case 'Executions': body=traceList(scope); break;
+    case 'Activity': body=activityBody(item.id); break;
+    case 'Settings': body=budgetBody([item]); break;
+    default:
+      if(kind==='project'){body=overview(scope,extra);break;}
+      const related=['project','workflow','agent','model','provider','user','team'].filter(key=>key!==kind)
+        .map(key=>[key,groups(scope,key)]).filter(([,rows])=>rows.length);
+      body=cards(card('Tracked spend',dollars(s.spend)),card('Successful tasks',count(s.done)),card('Cache read share',pct(s.cache)),card('p95 runtime',ms(s.p95)))+
+        '<div class="panels equal">'+related.map(([key,rows])=>panel('Related '+kinds[key].toLowerCase(),spendBars(rows,key,s.spend))).join('')+'</div>'+
+        panel('Contextual recommendations',recommendationList(recs));
+      if(kind==='model') body+=panel('Rate card',table(['Uncached input','Cached read','Cache write','Output'],[item.rates.map(rate=>dollars(rate,2)+' / 1M tokens')]),{aside:eLink('provider',item.provider),sub:'Synthetic USD prices · demo-2026-11-v1'});
+  }
+  const actions=button(state[kind]===id?'Unpin filter':'Pin as filter','pin',{kind,id},'btn')+goButton(kind==='project'?'projects':kind,'← '+(kinds[kind]||'Explore'));
+  return heading(item.name,desc,actions,'Entity detail')+tabbar+body;
+}
+
+function entityTable(scope,kind) {
+  const rows = groups(scope,kind);
+  return panel(kinds[kind],table([kinds[kind],'#Spend','#Calls','#Success','#Cache read','#p95 runtime'],rows.map(item=>[
+    eLink(kind,item.id),dollars(item.spend,2),count(item.calls),pct(item.success),pct(item.cache),ms(item.p95)
+  ])),{sub:'Calculated from the current ledger scope'});
+}
+
+function usageBody(scope) {
+  const s=stats(scope);
+  const grouping=select('group',Object.entries(kinds),state.group,'Group by');
+  const usageTabs=['Breakdown','Transactions'].map(tab=>button(tab,'usage-tab',{tab},'tab'+(state.usageView===tab?' active':''),'aria-pressed="'+(state.usageView===tab)+'"')).join('');
+  const groupsList=groups(scope,state.group);
+  return cards(card('Filtered spend',dollars(s.spend,2)),card('Inference calls',count(s.calls)),card('Cached input',pct(s.cache),count(s.cached)+' cached read tokens'),card('Output tokens',count(s.output)))+
+    '<div class="tabs" aria-label="Usage views">'+usageTabs+'</div>'+
+    (state.usageView==='Breakdown'?
+      panel('Cost allocation',table([kinds[state.group],'#Spend','#Share','#Uncached input','#Cached read','#Cache write','#Output','#Call error'],
+        groupsList.map(item=>[eLink(state.group,item.id),dollars(item.spend,2),pct(percent(item.spend,s.spend)),count(item.fresh),count(item.cached),count(item.written),count(item.output),pct(item.callError)])),
+        {aside:'<label class="control">Group by'+grouping+'</label>',sub:'Changing the grouping preserves total cost. Dimensional task counts can overlap.'}):traceList(scope));
+}
+
+function traceList(scope) {
+  const query=state.traceQuery.toLowerCase();
+  const hits=scope.runs.filter(run=>!query||[run.id,label('workflow',run.workflow),label('project',run.project),run.success?'success':'failed'].some(value=>value.toLowerCase().includes(query))).sort((a,b)=>b.time-a.time);
+  const pages=Math.max(1,Math.ceil(hits.length/PAGE_SIZE));
+  const index=Math.min(state.tablePage,pages-1);
+  const page=hits.slice(index*PAGE_SIZE,(index+1)*PAGE_SIZE);
+  const selectedCosts=new Map();
+  for(const row of scope.rows) selectedCosts.set(row.execution,(selectedCosts.get(row.execution)||0)+row.micros);
+  return panel('Executions',table(['Execution','Workflow','Project','Outcome','Timestamp UTC','#Runtime','#Scoped cost'],page.map(run=>[
+    dLink('trace',run.id,run.id),eLink('workflow',run.workflow),eLink('project',run.project),badge(run.success?'Success':'Failed',run.success?'green':'red'),
+    timeFormat.format(run.time),ms(run.latency),dollars(selectedCosts.get(run.id)/1e6,2)
+  ]))+'<div class="pager"><span>'+count(hits.length)+' executions · Page '+(index+1)+' of '+pages+'</span><div class="inline">'+
+    button('Previous','paginate',{index:index-1},'btn',index===0?'disabled':'')+button('Next','paginate',{index:index+1},'btn',index===pages-1?'disabled':'')+'</div></div>',
+    {aside:'<form id="trace-search" class="inline"><input aria-label="Search executions" type="search" name="query" placeholder="ID, project or outcome" value="'+escapeHtml(state.traceQuery)+'"><button class="btn">Find</button></form>',sub:'Open a trace to inspect timing, tokens and individual charge lines.'});
+}
+
+function recommendationList(items) {
+  return items.length?'<div class="op-list">'+items.map(item=>'<div class="op"><span class="op-icon" aria-hidden="true">✦</span><div class="op-text">'+dLink('rec',item.id,item.title,'text-btn')+
+    '<p class="helper">'+escapeHtml(label('project',item.project))+' · '+item.type+' · '+escapeHtml(statusOf(item))+'</p></div>'+
+    '<div class="op-money">'+dollars(item.savings)+' <small>/mo</small></div></div>').join('')+'</div>':empty('No recommendations match this scope.');
+}
+function recommendationBody(items) {
+  const active=items.filter(priority);
+  const validated=active.filter(item=>['Validated','Approved','Canary'].includes(statusOf(item)));
+  const rows=items.filter(item=>state.recStatus==='All'||statusOf(item)===state.recStatus).sort((a,b)=>state.recSort==='Savings'?b.savings-a.savings:a.title.localeCompare(b.title));
+  return cards(card('Open opportunities',count(active.length),'Current scope'),card('Estimated potential',dollars(sum(active,'savings'))+'<small>/mo</small>','Gross, assuming independent changes',true),
+    card('Replay-validated',dollars(sum(validated,'savings'))+'<small>/mo</small>','Simulated replay evidence'),card('Demo verified savings',verifiedTotal(items)?dollars(verifiedTotal(items),2):'—','Simulated post-change observation windows'))+
+    panel('Recommendation queue',table(['Recommendation','Project','Type','Status','Confidence','Effort','Risk','#Est. / mo'],rows.map(item=>[
+      dLink('rec',item.id,item.title),eLink('project',item.project),item.type,statusBadge(statusOf(item)),item.confidence,item.effort,statusBadge(item.risk),dollars(item.savings)
+    ])),{aside:'<div class="row">'+select('recStatus',['All','Detected','Validated','Blocked','Approved','Canary','Live','Dismissed','Rolled back'].map(x=>[x,x]),state.recStatus,'Recommendation status')+
+      select('recSort',[['Savings','Highest savings'],['Title','By title']],state.recSort,'Sort recommendations')+'</div>',sub:'Evidence, estimated impact and review state are shared with the linked project and workflow.'});
+}
+function evaluationBody(items) {
+  return panel('Paired workflow evaluations',table(['Scenario','Project','State','#Cases','#Baseline / success','#Candidate / success','Gate'],items.map(item=>{
+    const tested=statusOf(item)!=='Detected'&&(item.state==='Validated'||localRec(item).tested);
+    return [dLink('rec',item.id,item.title),eLink('project',item.project),statusBadge(statusOf(item)),tested?'1,240':'—',
+      tested?dollars(item.base[0],3):'—',tested?dollars(item.candidate[0],3):'—',
+      tested?(evalPass(item)?badge('Passed','green'):badge('Failed','red')):badge('Replay available')];
+  })),{aside:dLink('sim','model','Model simulator','btn'),sub:'Synthetic paired cases · guards for quality, latency and errors'});
+}
+
+const formulas = {
+  duration:{name:'p95 task duration',unit:'ms',help:'95th percentile of matched task runtime',read:s=>s.p95,format:ms},
+  success:{name:'Successful tasks',unit:'tasks',help:'Distinct successful execution count',read:s=>s.done,format:count},
+  quality:{name:'Mean task quality',unit:'%',help:'Average synthetic quality score across matched runs',read:(s,scope)=>ratio(sum(scope.runs,'quality'),scope.runs.length),format:pct},
+  unitCost:{name:'Cost / successful task',unit:'USD',help:'Matched ledger spend ÷ distinct successful tasks',read:s=>s.unit,format:n=>dollars(n,3)},
+  cache:{name:'Cached input share',unit:'%',help:'Cached read tokens ÷ all known input tokens',read:s=>s.cache,format:pct},
+  retry:{name:'Retry share',unit:'%',help:'Tasks with retries ÷ total tasks',read:s=>s.retry,format:pct}
+};
+const allMetrics = () => [...metrics,...local.metrics];
+function metricScope(metric,scope) {
+  if(!metric.project) return scope;
+  return {rows:scope.rows.filter(row=>row.project===metric.project),runs:scope.runs.filter(run=>run.project===metric.project)};
+}
+function metricValue(metric,scope) {
+  const data=metricScope(metric,scope);
+  return formulas[metric.formula].read(stats(data),data);
+}
+function metricsBody(scope,projectId) {
+  const items=allMetrics().filter(metric=>!projectId||!metric.project||projectId===metric.project);
+  return panel('Registered metrics',table(['Instrument','Type','Unit','Owner','Scope','#Current value','#Threshold'],items.map(metric=>[
+    dLink('metric',metric.key,metric.name)+'<div class="mono muted">'+escapeHtml(metric.key)+'</div>',metric.kind,metric.unit,escapeHtml(metric.owner),
+    metric.project?eLink('project',metric.project):'Workspace',formulas[metric.formula].format(metricValue(metric,scope)),
+    metric.threshold?formulas[metric.formula].format(metric.threshold):'—'
+  ])),{aside:dLink('metric-new',projectId||'all','+ Register metric','btn primary'),sub:'Reusable instrument keys and derived KPIs linked to executions.'});
+}
+
+function budgetItems(projects) {
+  return projects.map(project=>{
+    const spendFor = days=>ledger.filter(row=>row.project===project.id&&row.time>=END-(days-1)*DAY);
+    const spend=sum(spendFor(30),'micros')/1e6;
+    const projected=sum(spendFor(7),'micros')*30/7e6;
+    return {project,spend,projected,budget:local.budgets[project.id]??project.budget};
+  });
+}
+function budgetSummary(projects) {
+  const items=budgetItems(projects);
+  return items.length?table(['Project','#30-day forecast','#Budget'],items.map(({project,projected,budget})=>[
+    eLink('project',project.id),'<span class="'+(projected>budget?'negative':'')+'">'+dollars(projected)+'</span>',dollars(budget)
+  ])):empty('No projects match.');
+}
+function budgetBody(projects) {
+  const items=budgetItems(projects);
+  return panel('Rolling 30-day budgets',table(['Project','#Spend','#Forecast','#Budget','Forecast status','Edit'],items.map(({project,spend,projected,budget})=>[
+    eLink('project',project.id),dollars(spend),dollars(projected),dollars(budget),projected>budget?badge('Over plan','red'):badge('Within plan','green'),dLink('budget',project.id,'Edit budget')
+  ])),{sub:'Forecast applies the last seven days’ average to 30 days. Project-wide across environments.'})+
+    panel('Approval policy',table(['Control','Current rule'],[['Production authorization','Project owner approval'],['Traffic cap',escapeHtml(local.settings.maxCanary)+'%'],['External replay',local.settings.external?'Allowed in demo policy':'Local only'],['On gate failure','Rollback simulated canary']]),
+      {aside:goButton('settings','Edit policy','btn'),sub:'Applies to simulated rollout decisions.'});
+}
+
+function alertList(items,compact=false) {
+  return items.length?'<div class="op-list">'+items.map(item=>{
+    const ack=local.acknowledgments[item.id];
+    const title=item.link?dLink('rec',item.link,item.title,'text-btn'):dLink('integration',item.connector,item.title,'text-btn');
+    return '<div class="op"><span class="op-icon warn" aria-hidden="true">!</span><div class="op-text">'+title+
+      '<p class="helper">'+escapeHtml(item.description)+'</p></div>'+
+      (compact?statusBadge(item.severity):'<div class="row">'+(ack?badge('Acknowledged','green'):statusBadge(item.severity))+
+      button(ack?'Reopen':'Acknowledge','alert-toggle',{id:item.id},'btn')+'</div>')+'</div>';
+  }).join('')+'</div>':empty('No alerts match this scope.');
+}
+function integrationBody() {
+  return panel('Sources',table(['Source','Type','Health','Data age','Coverage'],integrations.map(item=>[
+    dLink('integration',item.id,item.name),item.type,statusBadge(local.connectors[item.id]?.status||item.state),local.connectors[item.id]?.status==='Healthy'?'Just now':item.latency,item.detail
+  ])),{aside:goButton('provider','Provider drill-down','btn'),sub:'Illustrative collector state and billing connectors. Cloud and SaaS are roadmap entries.'});
+}
+function activityBody(projectId) {
+  const items=local.audit.filter(item=>!projectId||item.target===projectId||recIndex.get(item.target)?.project===projectId);
+  return panel('Workspace audit trail',table(['Event','Target','Details','Actor','Timestamp UTC'],items.map(item=>[
+    escapeHtml(item.action),escapeHtml(item.target),escapeHtml(item.detail),escapeHtml(item.actor),escapeHtml(item.time.replace('T',' ').slice(0,19))
+  ])),{sub:items.length?'Local simulator events in reverse chronological order.':'Changes to recommendations, budgets, metrics, alerts and policies appear here.'});
+}
+function settingsBody() {
+  return panel('Workspace policy','<form id="settings-form" class="form"><div class="formgrid">'+
+    '<label class="field">Retention in days<input name="retention" type="number" min="1" max="365" required value="'+escapeHtml(local.settings.retention)+'"></label>'+
+    '<label class="field">Maximum canary traffic (%)<input name="maxCanary" type="number" min="1" max="5" required value="'+escapeHtml(local.settings.maxCanary)+'"></label></div>'+
+    '<label class="row"><input type="checkbox" name="external" '+(local.settings.external?'checked':'')+'> Allow external replay in demo policy</label>'+
+    '<div><button class="btn primary" '+(can('policy')?'':'disabled')+'>Save policy</button></div></form>',{sub:'Demo settings apply locally and are recorded in the audit log.'})+
+    panel('Data handling',table(['Control','Design'],[['Capture','Metadata only by default'],['Roles','Owner, finance analyst, project engineer, viewer'],['Credentials','Scoped provider and ingestion credentials'],
+      ['Isolation','Tenant-scoped access and replay inside customer boundary'],['Deployment','Production controls represented as a simulation']]))+
+    panel('Reset demo',dLink('reset','all','Review reset','btn danger'),{sub:'Clear locally saved actions and return to seeded fixture state.'});
+}
+
+function currentScope() {
+  return scoped(state.page==='entity'?{[state.entity.kind]:state.entity.id}:{});
+}
+function renderContent() {
+  const scope=currentScope();
+  activeChart=null;
+  const dateText=dayFormat.format(scope.start)+' – '+dayFormat.format(scope.end)+' · UTC';
+  switch(state.page) {
+    case 'overview': return heading('Organization overview','AI spend, performance and savings across your projects.',
+      dLink('sim','cache','◈ Savings simulator','btn')+goButton('recommendations','Review opportunities →','btn primary'),'Acme Technologies  /  '+dateText)+overview(scope);
+    case 'projects': return projectList(scope);
+    case 'entity': return entityPage();
+    case 'usage': return heading('Usage explorer','Group and filter one cost ledger across teams, projects and runtimes.')+usageBody(scope);
+    case 'recommendations': return heading('Recommendations','Inspect evidence and compare expected savings against operational risk.',dLink('sim','cache','Savings simulator','btn'))+recommendationBody(linkedOpportunities(scope));
+    case 'evaluations': return heading('Evaluations','Compare candidate configurations against quality, latency and cost gates.')+evaluationBody(linkedOpportunities(scope));
+    case 'metrics': return heading('Metric registry','Register a stable SDK metric key and connect its values to workflows.')+metricsBody(scope);
+    case 'traces': return heading('Executions & traces','Inspect end-to-end outcomes, retries, model calls and rate cards.')+traceList(scope);
+    case 'budgets': return heading('Budgets & policies','Set project spending limits and preview the approval policy.')+budgetBody(entities.project.filter(p=>!state.project||p.id===state.project));
+    case 'alerts': return heading('Alerts','Triage spend anomalies and integration delays.')+panel('Workspace alerts',alertList(alerts.filter(item=>!state.project||!item.project||state.project===item.project)));
+    case 'integrations': return heading('Integrations','Manage collection, provider imports and financial data health.')+integrationBody();
+    case 'activity': return heading('Audit log','Review simulated configuration and workflow decisions.')+activityBody(state.project);
+    case 'settings': return heading('Settings','Workspace controls for the Gauge prototype.')+settingsBody();
+    default: return heading(kinds[state.page],'Explore usage and follow linked entities within the current scope.')+entityTable(scope,state.page);
+  }
+}
+
+function drawerHead(title,desc='') {
+  return '<div class="drawer-head"><div><h2 id="dialog-title">'+escapeHtml(title)+'</h2>'+(desc?'<p class="helper">'+escapeHtml(desc)+'</p>':'')+'</div>'+
+    button('×','close',{},'btn icon','aria-label="Close detail"')+'</div>';
+}
+const body = content => '<div class="drawer-body">'+content+'</div>';
+
+function traceDrawer(run) {
+  const {spans}=run;
+  const total=sum(spans,'micros')/1e6;
+  return drawerHead(run.id,label('workflow',run.workflow)+' · '+timeFormat.format(run.time)+' UTC')+body(
+    '<div class="tags" style="margin-bottom:12px">'+['project','workflow','agent','user','team','env'].map(key=>eLink(key,run[key],label(key,run[key]),'tag link')).join('')+'</div>'+
+    cards(card('Execution cost',dollars(total,6),'Full execution, including retry charges'),card('Runtime',ms(run.latency),run.success?'Success':'Failed'))+
+    panel('Execution spans',table(['Operation','Model','Status','#Duration','#Cost USD'],spans.map(span=>[
+      span.type==='inference'?dLink('span',span.id,span.name):escapeHtml(span.name),span.model?eLink('model',span.model):'Application tool',
+      badge(span.status,span.status==='OK'?'green':'red'),ms(span.latency),dollars(span.micros/1e6,6)
+    ])),{sub:'Configuration v'+run.version+' · synthetic trace metadata'})+
+    panel('Run context',table(['Field','Value'],[['Quality',pct(run.quality)],['Retry',run.retry?'Triggered':'None'],
+      ['Ledger basis','SDK computed · sample rate card'],['Linked measures',dLink('metric','task.duration','Task duration')+' · '+dLink('metric','finops.cost_per_success','Cost per success')]]))+
+    panel('Related findings',recommendationList(opportunities.filter(item=>item.workflow===run.workflow))));
+}
+function spanDrawer(span) {
+  const rates=get('model',span.model).rates;
+  return drawerHead(span.name,span.id+' · '+span.rateCard)+body(
+    '<div class="tags" style="margin-bottom:12px">'+dLink('trace',span.execution,span.execution,'tag link')+eLink('model',span.model,label('model',span.model),'tag link')+
+      eLink('provider',span.provider,label('provider',span.provider),'tag link')+'</div>'+
+    panel('Token charges',table(['Bucket','#Quantity','#USD / 1M','#Charge'],[['Uncached input',span.fresh],['Cached read',span.cached],['Cache write',span.written],['Output',span.output]]
+      .map(([name,quantity],i)=>[name,count(quantity),dollars(rates[i],3),dollars(Math.round(quantity*rates[i])/1e6,6)]))+
+      '<div class="split-line"><span>Charge total</span><b>'+dollars(span.micros/1e6,6)+'</b></div>',{sub:span.source+' · reconciliation pending'})+
+    panel('Call state',table(['Measurement','Value'],[['Status',span.status],['Latency',ms(span.latency)],['Input total',count(span.input)]])));
+}
+function recDrawer(item) {
+  const localState=localRec(item), status=localState.status;
+  const attempted=localState.tested||item.state==='Validated';
+  const [base,candidate]=[item.base,item.candidate];
+  const savingsPct=percent(base[0]-candidate[0],base[0]);
+  let control='';
+  if(status==='Detected'||status==='Blocked') control+=button('Run demo replay','rec-transition',{id:item.id,next:'replay'},'btn primary');
+  if(status==='Validated') control+=button('Approve proposal','rec-transition',{id:item.id,next:'approve'},'btn primary');
+  if(status==='Approved') control+=button('Start '+local.settings.maxCanary+'% demo canary','rec-transition',{id:item.id,next:'canary'},'btn primary');
+  if(status==='Canary') control+=button('Pass canary & mark live','rec-transition',{id:item.id,next:'promote'},'btn primary')+
+    button('Simulate gate breach','rec-transition',{id:item.id,next:'breach'},'btn danger')+button('Roll back','rec-transition',{id:item.id,next:'rollback'},'btn');
+  if(status==='Live'){
+    if(!localState.verification)control+=button('Reconcile demo savings','verify-savings',{id:item.id},'btn primary');
+    control+=button('Roll back demo deployment','rec-transition',{id:item.id,next:'rollback'},'btn danger');
+  }
+  if(['Detected','Validated','Blocked'].includes(status)) control+=button('Dismiss','rec-transition',{id:item.id,next:'dismiss'},'btn');
+  if(['Dismissed','Rolled back'].includes(status)) control+=button('Reopen','rec-transition',{id:item.id,next:'reopen'},'btn');
+  const gateRows=[['Cost / successful task',dollars(base[0],3),dollars(candidate[0],3),pct(savingsPct)+' lower'],
+    ['Quality',pct(base[1]),pct(candidate[1]),'≥ '+pct(base[1]-.5)],
+    ['p95 task latency',ms(base[2]),ms(candidate[2]),'≤ '+ms(base[2]*1.1)],
+    ['Error rate',pct(base[3]),pct(candidate[3]),'≤ '+pct(base[3]+.5)]];
+  const cfg = '<div class="formgrid"><div><h3>Current</h3><pre class="code">'+escapeHtml(item.before)+'</pre></div><div><h3>Proposed</h3><pre class="code">'+escapeHtml(item.after)+'</pre></div></div>';
+  const scope=scoped({workflow:item.workflow});
+  const traces=scope.runs.filter(run=>run.retry).sort((a,b)=>b.time-a.time).slice(0,3);
+  const result=localState.verification;
+  const verification=result?panel('Reconciled demo window',table(['Measure','Value'],[
+    ['Comparable successful tasks',count(result.tasks)],['Normalized baseline',dollars(result.baseline,2)],
+    ['Synthetic billed candidate',dollars(result.billed,2)],['Incremental costs',dollars(result.overhead,2)],
+    ['Verified net savings in demo window',dollars(result.net,2)]
+  ]),{sub:'Synthetic seven-day scenario. Monthly opportunity estimates remain separate.'}):'';
+  return drawerHead(item.title,item.id+' · '+item.type)+body(
+    '<div class="tags" style="margin-bottom:12px">'+eLink('project',item.project,label('project',item.project),'tag link')+
+    eLink('workflow',item.workflow,label('workflow',item.workflow),'tag link')+statusBadge(status)+badge(item.risk+' risk')+badge(item.effort+' effort')+badge(item.confidence+' confidence')+'</div>'+
+    cards(card('Estimated monthly opportunity',dollars(item.savings),'Illustrative gross estimate',true),card('Evaluation',attempted?(evalPass(item)?'Passed':'Blocked'):'Awaiting replay','Customer-workload gate simulation'))+
+    panel('Evidence', '<p class="helper">'+escapeHtml(item.evidence)+'</p>'+(traces.length?'<div class="tags" style="margin-top:9px">'+traces.map(run=>dLink('trace',run.id,run.id,'tag link')).join('')+'</div>':''))+
+    panel('Paired evaluation',attempted?table(['Measure','Baseline','Candidate','Guardrail'],gateRows)+
+      '<div class="callout '+(evalPass(item)?'good':'warn')+'">'+(evalPass(item)?'The demo replay passed quality, p95 and error gates.':'The candidate exceeded a quality or error guardrail. Approval is blocked.')+'</div>':
+      '<p class="helper">Run the demo replay to reveal results for 1,240 synthetic cases. Replay uses local fixtures.</p>',{sub:'Identical cases and objective checks. Computed result is illustrative.'})+
+    panel('Configuration change',cfg,{aside:button('↓ Download YAML','download-config',{id:item.id},'btn')})+
+    panel('Review & rollout','<div class="row">'+control+'</div>'+
+      '<p class="footer-note">Simulated only. Verified realized savings require a reconciled observation window. Rollback restores the baseline configuration.</p>',
+      {sub:localState.traffic?'Recorded canary cap · '+localState.traffic+'%':'Project owner approval is required before canary.'})+verification);
+}
+
+function simulatorDrawer(kind) {
+  const cache=kind==='cache';
+  const tabs='<div class="tabs">'+dLink('sim','cache','Prompt cache','tab'+(cache?' active':''))+dLink('sim','model','Model replacement','tab'+(!cache?' active':''))+'</div>';
+  const fields=cache?[
+    ['volume','Input volume (million tokens / month)',1000,0,100000,1],['current','Current cache share (%)',30,0,100,1],
+    ['target','Proposed cache share (%)',65,0,100,1],['fresh','Uncached price ($ / 1M)',5,0,10000,.01],
+    ['cached','Cached price ($ / 1M)',.5,0,10000,.01],['overhead','Additional monthly cost ($)',0,0,100000,1]
+  ]:[
+    ['volume','Successful tasks / month',25000,0,10000000,1],['fresh','Baseline cost / success ($)',.143,0,1000,.001],
+    ['cached','Candidate cost / success ($)',.061,0,1000,.001],['overhead','Additional monthly cost ($)',200,0,100000,1]
+  ];
+  return drawerHead('Savings simulator','Explore assumptions with demo pricing')+body(tabs+
+    panel(cache?'Cache scenario':'Model scenario','<form id="sim-form" data-kind="'+kind+'" class="formgrid">'+fields.map(([name,text,value,min,max,step])=>
+      '<label class="field">'+text+'<input name="'+name+'" type="number" value="'+value+'" min="'+min+'" max="'+max+'" step="'+step+'" required></label>').join('')+'</form>'+
+      '<div id="sim-results" style="margin-top:12px" aria-live="polite"></div>',{sub:cache?'Input pricing estimate. Put cache-write premiums and fees in additional monthly cost.':'Unit costs should include failed attempts. Gate model changes with paired evaluation.'}));
+}
+function updateSimulator() {
+  const form=$('#sim-form');
+  if(!form) return;
+  const target=$('#sim-results');
+  if(!form.checkValidity()){target.innerHTML=empty('Enter a valid value in each field.');return;}
+  const v=Object.fromEntries([...new FormData(form)].map(([k,n])=>[k,Number(n)]));
+  const cost=share=>v.volume*(v.fresh*(1-share/100)+v.cached*share/100);
+  const base=form.dataset.kind==='cache'?cost(v.current):v.fresh*v.volume;
+  const candidate=form.dataset.kind==='cache'?cost(v.target):v.cached*v.volume;
+  const net=base-candidate-v.overhead;
+  target.innerHTML=cards(card('Baseline spend',dollars(base)),card('Proposed spend',dollars(candidate+v.overhead)),card('Monthly net change',dollars(net),'Positive values mean savings',true),card('Annualized net change',dollars(net*12),'At constant volume'));
+}
+
+function metricDrawer(metric) {
+  const scope=currentScope();
+  const formula=formulas[metric.formula];
+  const current=metricValue(metric,scope);
+  const basis=metricScope(metric,scope);
+  const recent=basis.runs.slice().sort((a,b)=>b.time-a.time).slice(0,4);
+  const snippet=metric.kind==='Counter'?'meter.create_counter("'+metric.key+'", unit="'+metric.unit+'")':
+    metric.kind==='Gauge'?'meter.create_gauge("'+metric.key+'", unit="'+metric.unit+'")':'meter.create_histogram("'+metric.key+'", unit="'+metric.unit+'")';
+  return drawerHead(metric.name,metric.key)+body(
+    cards(card('Current value',formula.format(current)),card('Threshold',metric.threshold?formula.format(metric.threshold):'—'))+
+    panel('Definition',table(['Field','Value'],[['Owner',escapeHtml(metric.owner)],['Formula',formula.help],['Scope',metric.project?eLink('project',metric.project):'Workspace'],
+      ['Dimensions','Project · workflow · environment'],['Unit',metric.unit]])+(metric.kind==='Derived'?'<div class="callout">Derived from scoped ledger or execution rollups.</div>':
+      '<pre class="code">instrument = '+escapeHtml(snippet)+'</pre>'),{sub:'Example instrumentation handle and stable dashboard key'})+
+    panel('Recent matching executions',table(['Trace','Workflow','Duration','Outcome'],recent.map(run=>[
+      dLink('trace',run.id,run.id),eLink('workflow',run.workflow),ms(run.latency),run.success?'Success':'Failed'
+    ]))));
+}
+function metricNewDrawer(projectId) {
+  return drawerHead('Register a metric','Define a reusable key and map it to sample measurements')+body(panel('Metric definition',
+    '<form id="metric-form" class="form"><div class="formgrid">'+
+    '<label class="field">Stable key<input type="text" name="key" placeholder="support.reply.duration" pattern="[a-z][a-z0-9_.\\-]{2,63}" maxlength="64" required></label>'+
+    '<label class="field">Display name<input type="text" name="name" maxlength="60" required></label>'+
+    '<label class="field">Owner<input type="text" name="owner" maxlength="40" required></label>'+
+    '<label class="field">Project<select name="project">'+options([['','Workspace'],...entities.project.map(x=>[x.id,x.name])],projectId)+'</select></label>'+
+    '<label class="field">Instrument type<select name="kind">'+options(['Histogram','Counter','Gauge','Derived'].map(x=>[x,x]),'Histogram')+'</select></label>'+
+    '<label class="field">Sample aggregation<select name="formula">'+options(Object.entries(formulas).map(([id,f])=>[id,f.name]),'duration')+'</select></label>'+
+    '<label class="field">Threshold<input type="number" name="threshold" min="0" step="any" placeholder="Optional"></label>'+
+    '</div><div id="metric-message" class="helper" role="alert"></div><div><button class="btn primary">Register metric</button></div></form>'));
+}
+
+function integrationDrawer(item) {
+  const connector=local.connectors[item.id];
+  const status=connector?.status||item.state;
+  const controls=item.state==='Planned'?'<p class="helper">This connector is listed on the product roadmap.</p>':
+    '<div class="row">'+button(status==='Offline'?'Reconnect demo source':'Run demo sync','connector-action',{id:item.id,next:'sync'},'btn primary')+
+    (status==='Offline'?'':button('Disconnect demo source','connector-action',{id:item.id,next:'disconnect'},'btn danger'))+'</div>';
+  return drawerHead(item.name,item.type+' · '+item.detail)+body(panel('Connection',table(['Field','Value'],[
+    ['Status',statusBadge(status)],['Last event',connector?.time?escapeHtml(connector.time):item.latency],['Data capture','Metadata only'],
+    ['Access','Synthetic fixture · no connection credentials']
+  ])+'<div class="split-line">'+controls+'</div>',{sub:'These controls rehearse connector status changes in this browser.'})+
+    (item.id==='openai'||item.id==='anthropic'?panel('Reconciliation example',table(['Closed window','#Computed','#Provider bill','#Variance'],[
+      ['Sample month',dollars(2410,2),dollars(2423.48,2),pct(100*(2423.48-2410)/2410)]
+    ]),{sub:'Illustrative invoice example, separate from the dashboard ledger.'}):''));
+}
+function searchResults() {
+  const input=$('#global-search'), results=$('#search-results');
+  if(!input||!results) return;
+  const q=input.value.trim().toLowerCase();
+  const entitiesFound=Object.entries(entities).flatMap(([kind,items])=>items
+    .filter(item=>(item.name+' '+item.id).toLowerCase().includes(q))
+    .map(item=>eLink(kind,item.id,item.name,'btn')+'@@'+kinds[kind]));
+  const recs=opportunities.filter(item=>(item.title+' '+item.id).toLowerCase().includes(q))
+    .map(item=>dLink('rec',item.id,item.title,'btn')+'@@Recommendation');
+  const traces=q.startsWith('ex-')?executions.filter(item=>item.id.toLowerCase().includes(q)).slice(0,8)
+    .map(item=>dLink('trace',item.id,item.id,'btn')+'@@Execution'):[];
+  const matches=[...traces,...recs,...entitiesFound].slice(0,12);
+  results.innerHTML=matches.length?matches.map(item=>{
+    const [link,kind]=item.split('@@');
+    return link.replace('</button>','<span class="badge">'+kind+'</span></button>');
+  }).join(''):empty('No matches.');
+}
+function drawerMarkup(kind,id) {
+  switch(kind) {
+    case 'trace': return traceDrawer(rowIndex.get(id));
+    case 'span': return spanDrawer(ledger.find(item=>item.id===id));
+    case 'rec': return recDrawer(recIndex.get(id));
+    case 'sim': return simulatorDrawer(id);
+    case 'metric': return metricDrawer(allMetrics().find(metric=>metric.key===id));
+    case 'metric-new': return metricNewDrawer(id==='all'?'':id);
+    case 'project-new': return drawerHead('Register a project','Create a project key for future SDK data')+body(panel('Project details',
+      '<form id="project-form" class="form"><div class="formgrid">'+
+      '<label class="field">Project name<input name="name" type="text" maxlength="60" required></label>'+
+      '<label class="field">Project key<input name="key" type="text" pattern="[a-z][a-z0-9\\-]{2,39}" placeholder="pilot-docs" required></label>'+
+      '<label class="field">Project owner<select name="owner">'+options(users.map(user=>[user.id,user.name+' · '+label('team',user.team)]),'avery')+'</select></label>'+
+      '<label class="field">30-day budget (USD)<input name="budget" type="number" min="1" max="1000000000" value="500" required></label></div>'+
+      '<div id="project-message" class="helper" role="alert"></div><div><button class="btn primary">Register project</button></div></form>'));
+    case 'integration': return integrationDrawer(integrations.find(item=>item.id===id));
+    case 'budget': {
+      const item=get('project',id);
+      return drawerHead('Edit project budget',item.name)+body(panel('Rolling 30-day cap','<form id="budget-form" class="form" data-id="'+id+'">'+
+        '<label class="field">Budget (USD)<input name="amount" type="number" min="1" max="1000000000" required value="'+escapeHtml(local.budgets[id]??item.budget)+'"></label>'+
+        '<div><button class="btn primary">Save budget</button></div></form>'));
+    }
+    case 'search': return drawerHead('Search workspace','Projects, people, models, recommendations and execution IDs')+body(
+      '<input autofocus id="global-search" type="search" aria-label="Search workspace" placeholder="Try document, REC-1042 or EX-10001" style="width:100%"><div id="search-results" class="search-results"></div>');
+    case 'filters': return drawerHead('Advanced filters','Scope the same canonical ledger across dashboard views')+body(panel('Dimensions',
+      '<form id="filter-form" class="form"><div class="formgrid">'+filterDims.slice(2).map(key=>'<label class="field">'+kinds[key]+
+        '<select name="'+key+'">'+options([['','All '+kinds[key].toLowerCase()],...entities[key].map(item=>[item.id,item.name])],state[key])+'</select></label>').join('')+
+      '</div><div><button class="btn primary">Apply filters</button></div></form>'));
+    case 'profile': return drawerHead('Workspace account','Role switching for the demo')+body(panel(access[state.role].actor,table(['Field','Value'],[
+      ['Workspace','Acme Technologies'],['Role',access[state.role].name],['Currency','USD'],['Environment','Synthetic data']
+    ])+'<div class="split-line"><label class="control">Preview role'+
+      select('demo-role',Object.entries(access).map(([key,role])=>[key,role.name]),state.role,'Preview role')+'</label></div>',
+      {aside:goButton('settings','Settings','btn'),sub:'Workspace owner can approve rollouts. Engineers can replay and register metrics. Finance can edit budgets and verify demo savings.'}));
+    case 'reset': return drawerHead('Reset demo state')+body(panel('Clear local changes','<p class="helper">This clears the simulated audit log, approvals, settings and custom metrics from this browser.</p>'+
+      '<div class="split-line">'+button('Reset demo data','reset-demo',{},'btn danger')+button('Cancel','close',{},'btn')+'</div>'));
+    default: return drawerHead('Detail unavailable');
+  }
+}
+function renderDrawer(focusKey=null) {
+  if(!state.drawer) return;
+  const {kind,id}=state.drawer;
+  el.dialog.innerHTML=drawerMarkup(kind,id);
+  if(!el.dialog.open)el.dialog.showModal();
+  else if(focusKey==='close') el.dialog.querySelector('[data-action="close"]')?.focus({preventScroll:true});
+  if(kind==='search'){searchResults();$('#global-search').focus();}
+  if(kind==='sim')updateSimulator();
+}
+function openDrawer(kind,id) {
+  if(!el.dialog.open) drawerReturnFocus=document.activeElement;
+  state.drawer={kind,id};
+  renderDrawer('close');
+  el.dialog.scrollTop=0;
+}
+function closeDrawer() {
+  state.drawer=null;
+  if(el.dialog.open)el.dialog.close();
+}
+el.dialog.addEventListener('close',()=>{
+  if(el.dialog.open)return;
+  state.drawer=null;
+  if(drawerReturnFocus?.isConnected)drawerReturnFocus.focus();
+  else if(document.activeElement===document.body)el.content.focus({preventScroll:true});
+  drawerReturnFocus=null;
+});
+function rerender({focus=false,scroll=false}={}) {
+  const active=document.activeElement;
+  const selector=active?.id?'#'+CSS.escape(active.id):null;
+  nav();
+  filters();
+  el.content.innerHTML=renderContent();
+  connectChart();
+  if(scroll)window.scrollTo({top:0});
+  if(focus)el.content.focus({preventScroll:true});
+  else if(selector&&!el.dialog.open)$(selector)?.focus({preventScroll:true});
+}
+function switchPage(page,entity=null) {
+  closeDrawer();
+  state.page=page;state.entity=entity;state.tab='Overview';state.mobile=false;state.tablePage=0;state.traceQuery='';
+  rerender({focus:true,scroll:true});
+}
+function download(name,mime,value) {
+  const url=URL.createObjectURL(new Blob([value],{type:mime}));
+  const link=document.createElement('a');
+  link.href=url;link.download=name;document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+const csvCell = value=>'"'+String(value??'').replaceAll('"','""')+'"';
+function exportUsage() {
+  const headers=['id','time_utc','execution','project','workflow','agent','model','user','team','provider','environment','uncached_input','cache_read','cache_write','output','cost_usd','status','rate_card'];
+  const rows=currentScope().rows.map(r=>[r.id,new Date(r.time).toISOString(),r.execution,r.project,r.workflow,r.agent,r.model,r.user,r.team,r.provider,r.env,r.fresh,r.cached,r.written,r.output,(r.micros/1e6).toFixed(6),r.status,r.rateCard]);
+  download('gauge-usage.csv','text/csv;charset=utf-8',[headers,...rows].map(row=>row.map(csvCell).join(',')).join('\r\n'));
+  notify(count(rows.length)+' ledger rows exported.');
+}
+function recTransition(id,request) {
+  const item=recIndex.get(id);
+  const previous=localRec(item), old=previous.status;
+  const transitions={
+    replay:[['Detected','Blocked'],evalPass(item)?'Validated':'Blocked'],
+    approve:[['Validated'],'Approved'],canary:[['Approved'],'Canary'],promote:[['Canary'],'Live'],
+    breach:[['Canary'],'Rolled back'],rollback:[['Canary','Live'],'Rolled back'],
+    dismiss:[['Detected','Validated','Blocked'],'Dismissed'],reopen:[['Dismissed','Rolled back'],'Detected']
+  };
+  const rule=transitions[request];
+  if(!rule?.[0].includes(old)||((request==='approve'||request==='canary'||request==='promote')&&!evalPass(item)))return;
+  const traffic=request==='canary'?local.settings.maxCanary:previous.traffic;
+  const tested=request==='reopen'?false:request==='replay'||previous.tested;
+  local.recommendations[id]={...previous,status:rule[1],tested,traffic};
+  audit(request==='breach'?'Guardrail rollback':'Recommendation '+request,id,old+' → '+rule[1]+(request==='canary'?' · '+traffic+'% of traffic':''));
+  rerender();
+  renderDrawer('close');
+  notify(rule[1]+' · '+id);
+}
+function resetFilters() {
+  for(const key of filterDims)state[key]='';
+  state.days=30;
+  state.tablePage=0;
+  rerender();
+}
+document.addEventListener('click',event=>{
+  const node=event.target.closest('[data-action]');
+  if(!node)return;
+  const {action,page,kind,id,tab,next,index}=node.dataset;
+  switch(action) {
+    case 'navigate': switchPage(page); break;
+    case 'entity': if(get(kind,id))switchPage('entity',{kind,id});break;
+    case 'drawer': openDrawer(kind,id);break;
+    case 'close': closeDrawer();break;
+    case 'mobile': state.mobile=!state.mobile;nav();(state.mobile?$('#sidebar [data-action="mobile"]'):$('#top [data-action="mobile"]'))?.focus();break;
+    case 'reset-filters': resetFilters();break;
+    case 'pin':
+      state[kind]=state[kind]===id?'':id;rerender();el.content.querySelector('[data-action="pin"]')?.focus();break;
+    case 'scoped-usage':
+      state.project=id;switchPage('usage');break;
+    case 'export': exportUsage();break;
+    case 'tab': state.tab=tab;state.tablePage=0;rerender();el.content.querySelector('.tab.active')?.focus();break;
+    case 'usage-tab': state.usageView=tab;state.tablePage=0;rerender();el.content.querySelector('.tab[data-action="usage-tab"].active')?.focus();break;
+    case 'paginate': state.tablePage=Number(index);rerender();el.content.querySelector('[data-action="paginate"]:not(:disabled)')?.focus();break;
+    case 'rec-transition': recTransition(id,next);break;
+    case 'verify-savings': {
+      const item=recIndex.get(id), previous=localRec(item);
+      if(previous.status!=='Live'||previous.verification)break;
+      const tasks=1000, baseline=item.base[0]*tasks, billed=item.candidate[0]*tasks*1.01, overhead=5;
+      const net=Math.round((baseline-billed-overhead)*100)/100;
+      local.recommendations[id]={...previous,verification:{tasks,baseline,billed,overhead,net}};
+      audit('Demo savings reconciled',id,dollars(net,2)+' net · seven-day sample window');
+      rerender();renderDrawer('close');notify('Demo savings reconciled.');break;
+    }
+    case 'download-config': {
+      const rec=recIndex.get(id);
+      const YAML='# Demo proposal '+rec.id+' · do not deploy\n# Baseline\n'+rec.before.split('\n').map(line=>'# '+line).join('\n')+'\n\n'+rec.after+'\n';
+      download(rec.id.toLowerCase()+'.yaml','text/yaml',YAML);notify('Downloaded demo proposal.');break;
+    }
+    case 'alert-toggle': {
+      const acknowledged=!local.acknowledgments[id];local.acknowledgments[id]=acknowledged;
+      audit(acknowledged?'Alert acknowledged':'Alert reopened',id,'Demo alert state updated');rerender();
+      el.content.querySelector('[data-action="alert-toggle"][data-id="'+id+'"]')?.focus();break;
+    }
+    case 'connector-action': {
+      const status=next==='sync'?'Healthy':'Offline';
+      local.connectors[id]={status,time:new Date().toISOString()};
+      audit(next==='sync'?'Demo connector synced':'Demo connector disconnected',id,status);rerender();renderDrawer('close');notify(status+' · '+id);break;
+    }
+    case 'reset-demo':
+      local.recommendations={};local.audit=[];local.budgets={};local.metrics=[];local.projects=[];local.acknowledgments={};local.connectors={};
+      entities.project=[...seedProjects];local.settings={external:false,maxCanary:5,retention:30};
+      save();state.project='';switchPage('overview');notify('Demo reset.');break;
+  }
+});
+document.addEventListener('change',event=>{
+  const id=event.target.id;
+  if(id==='demo-role'){
+    state.role=event.target.value;rerender();renderDrawer();$('#demo-role').focus();
+  }else if(id.startsWith('f-')){
+    const key=id.slice(2);
+    state[key]=key==='days'?Number(event.target.value):event.target.value;
+    state.tablePage=0;
+    rerender();
+  } else if(['group','recStatus','recSort','chartMetric'].includes(id)){
+    state[id]=event.target.value;
+    rerender();
+  }
+});
+document.addEventListener('input',event=>{
+  if(event.target.id==='global-search')searchResults();
+  if(event.target.form?.id==='sim-form')updateSimulator();
+});
+document.addEventListener('submit',event=>{
+  const {id,dataset}=event.target;
+  if(!['trace-search','filter-form','budget-form','settings-form','metric-form','project-form','sim-form'].includes(id))return;
+  event.preventDefault();
+  const permission={'budget-form':'budget','settings-form':'policy','metric-form':'metric','project-form':'project'}[id];
+  if(permission&&!can(permission))return;
+  const data=Object.fromEntries(new FormData(event.target));
+  if(id==='trace-search'){
+    state.traceQuery=data.query.trim();state.tablePage=0;rerender();el.content.querySelector('#trace-search input')?.focus();
+  }else if(id==='filter-form'){
+    Object.assign(state,data);state.tablePage=0;closeDrawer();rerender();
+  }else if(id==='budget-form'){
+    local.budgets[dataset.id]=Number(data.amount);
+    audit('Budget updated',dataset.id,dollars(Number(data.amount))+' rolling 30-day cap');closeDrawer();rerender();notify('Budget saved.');
+  }else if(id==='settings-form'){
+    local.settings={external:data.external==='on',maxCanary:Number(data.maxCanary),retention:Number(data.retention)};
+    audit('Policy updated','workspace',local.settings.maxCanary+'% canary cap · '+local.settings.retention+'-day retention');rerender();notify('Policy saved.');
+  }else if(id==='project-form'){
+    const key=data.key.trim(),name=data.name.trim(),owner=get('user',data.owner);
+    if(!/^[a-z][a-z0-9-]{2,39}$/.test(key)||!name||get('project',key)){
+      $('#project-message').textContent='Enter a unique project key and a project name.';return;
+    }
+    const project={id:key,name,owner:owner.id,team:owner.team,budget:Number(data.budget),icon:name[0].toUpperCase(),
+      color:'#7362ea',description:'Registered in this browser. Awaiting first telemetry.',version:'0.1.0'};
+    local.projects.push(project);entities.project.push(project);
+    audit('Project registered',key,name);state.project='';
+    switchPage('entity',{kind:'project',id:key});notify('Project registered.');
+  }else if(id==='metric-form'){
+    const key=data.key.trim(), name=data.name.trim(), owner=data.owner.trim();
+    if(!/^[a-z][a-z0-9_.-]{2,63}$/.test(key)||!name||!owner){
+      $('#metric-message').textContent='Enter a valid stable key, display name and owner.';return;
+    }
+    if(allMetrics().some(item=>item.key===key)){
+      $('#metric-message').textContent='This metric key is already registered.';return;
+    }
+    local.metrics.push({...data,key,name,owner,unit:formulas[data.formula].unit,threshold:Number(data.threshold)||0});
+    audit('Metric registered',key,data.kind+' · '+formulas[data.formula].unit);rerender();openDrawer('metric',key);notify('Metric registered.');
+  }
+});
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&state.mobile&&!el.dialog.open){state.mobile=false;nav();$('#top [data-action="mobile"]')?.focus();}
+  if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'){event.preventDefault();openDrawer('search','all');}
+});
+window.addEventListener('resize',()=>drawChart());
+rerender();
+</script>
+</body>
+</html>

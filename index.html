@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Gauge is a privacy-first AI FinOps platform that tracks deployed agent unit economics and employee coding harness spend without logging prompts.">
+<title>Gauge · Privacy-First AI FinOps for Deployed Agents &amp; Employee Harnesses</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<script>
+(() => {
+  try {
+    const param = new URLSearchParams(window.location.search).get('theme');
+    const saved = (param === 'light' || param === 'dark') ? param : (localStorage.getItem('gauge-site-theme') || 'system');
+    const dark = saved === 'dark' || (saved === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    if (dark) document.documentElement.dataset.theme = 'dark';
+  } catch {}
+})();
+</script>
+<link rel="stylesheet" href="./styles.css">
+<script src="./app.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<header class="site-header">
+  <div class="container nav-inner">
+    <a class="brand" href="#top">
+      <span class="mark" aria-hidden="true"><i></i></span>
+      <span>Gauge</span>
+      <span class="badge emerald">AI FinOps</span>
+    </a>
+
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#surfaces">Two Surfaces</a>
+      <a href="#integrations">8 SDKs &amp; Harnesses</a>
+      <a href="#privacy">Privacy Boundary</a>
+      <a href="#demo-tours">Offline Demo</a>
+      <a href="#pilot">5-Min Pilot</a>
+    </nav>
+
+    <div class="nav-actions">
+      <label class="theme-control">
+        <span class="theme-label">Theme</span>
+        <select id="theme-select" aria-label="Theme">
+          <option value="system">System</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </label>
+      <a class="btn primary sm" href="./demo.html">Open Live Demo →</a>
+    </div>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+  <!-- HERO -->
+  <section id="top" class="hero">
+    <div class="container hero-grid">
+      <div class="hero-copy reveal">
+        <div class="eyebrow">Metadata-Only AI FinOps · Self-Hosted</div>
+        <h1>Know what AI costs, <em>why it spent it</em>, and what cheaper still passes quality gates.</h1>
+        <p class="hero-lead">
+          Gauge tracks both <strong>deployed production agents</strong> (across 8 runtimes) and <strong>employee coding harnesses</strong> (Claude Code, Codex CLI, Antigravity) in one PostgreSQL ledger — reconciling estimates against actual provider receipts while keeping prompt logging off.
+        </p>
+        <div class="hero-ctas">
+          <a class="btn primary" href="./demo.html">Launch Interactive Demo →</a>
+          <a class="btn" href="#pilot">5-Min Docker Compose Pilot</a>
+          <button class="btn" type="button" id="open-intake-btn">Request Design Partner Pilot</button>
+        </div>
+
+        <div class="hero-facts">
+          <div class="fact-item">
+            <strong>8 SDKs + 3 Harnesses</strong>
+            <span>Python, JS/TS, Go, .NET, JVM, Ruby, PHP, Rust + Claude, Codex, Antigravity</span>
+          </div>
+          <div class="fact-item">
+            <strong>0 Prompt Bodies</strong>
+            <span>Allowlisted ops + 4 token buckets; unredacted OTLP rejected at boundary</span>
+          </div>
+          <div class="fact-item">
+            <strong>3 Separate Keys</strong>
+            <span>Credential-derived tenant scope across <span class="mono">ingest</span>, <span class="mono">read</span>, <span class="mono">manage</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE 3-MODE LEDGER WORKBENCH -->
+      <aside class="ledger-panel reveal reveal-delay-1" aria-label="Interactive Gauge ledger preview">
+        <div class="ledger-bar">
+          <div class="tab-strip" role="tablist" aria-label="Preview mode">
+            <button class="tab-btn active" role="tab" aria-selected="true" data-mode="agents">Deployed Agents</button>
+            <button class="tab-btn" role="tab" aria-selected="false" data-mode="harnesses">Harness Spend</button>
+            <button class="tab-btn" role="tab" aria-selected="false" data-mode="actions">Manager Actions</button>
+          </div>
+          <span class="badge amber" id="ledger-provenance-badge">Synthetic Demo Fixture</span>
+        </div>
+
+        <div class="ledger-body">
+          <!-- Mode 1: Deployed Agents & Paired Replay Gates -->
+          <div class="tab-pane active" id="pane-agents" role="tabpanel">
+            <div class="sub-pills" id="scenario-pills" role="group" aria-label="Synthetic optimization scenarios">
+              <button class="pill-btn active" data-scenario="REC-1042">REC-1042 · Model Routing</button>
+              <button class="pill-btn" data-scenario="REC-1048">REC-1048 · Prompt Cache</button>
+              <button class="pill-btn" data-scenario="REC-1054">REC-1054 · Trim Context (Fail)</button>
+            </div>
+            <div id="agent-scenario-output"></div>
+          </div>
+
+          <!-- Mode 2: Harness Spend & Shadow Scorecard -->
+          <div class="tab-pane" id="pane-harnesses" role="tabpanel">
+            <div class="sub-pills" id="harness-pills" role="group" aria-label="Filter harness cohort">
+              <button class="pill-btn active" data-harness="all">All Harnesses</button>
+              <button class="pill-btn" data-harness="claude-code">Claude Code</button>
+              <button class="pill-btn" data-harness="codex">Codex CLI</button>
+              <button class="pill-btn" data-harness="antigravity">Antigravity</button>
+            </div>
+            <div id="harness-preview-output"></div>
+          </div>
+
+          <!-- Mode 3: Manager Actions & Closed UTC Window Verification -->
+          <div class="tab-pane" id="pane-actions" role="tabpanel">
+            <div class="sub-pills" id="receipt-pills" role="group" aria-label="Receipt coverage state">
+              <button class="pill-btn active" data-coverage="complete">100% Matched Receipts (Verifiable)</button>
+              <button class="pill-btn" data-coverage="partial">72% Receipt Coverage (Held)</button>
+            </div>
+            <div id="action-preview-output"></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- TWO SURFACES (ADR 0001) -->
+  <section id="surfaces" class="section section-surface">
+    <div class="container">
+      <div class="section-head">
+        <div class="eyebrow">ADR 0001 · Unified Architecture</div>
+        <h2>Two telemetry surfaces, one tenant-scoped PostgreSQL ledger.</h2>
+        <p>Most AI FinOps tools only parse a provider invoice weeks later or dump full prompt logs into third-party storage. Gauge splits deployed production workflows from developer IDE/CLI harnesses and keeps every estimate, token bucket, and provider charge distinct.</p>
+      </div>
+
+      <div class="cards-2">
+        <article class="panel-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+            <h3>1. Deployed Agents &amp; Quality Gates</h3>
+            <span class="badge green">Production Workflows</span>
+          </div>
+          <p>Middleware &amp; durable SDKs capture execution traces, 4-bucket token counts (fresh input, cached reads, cache writes, output), rate card snapshots, custom KPIs, and paired replay gates before a cheaper model ships.</p>
+          <div class="kv-list">
+            <div class="kv-row"><span>Token accounting</span><strong>4 buckets + unknown preservation</strong></div>
+            <div class="kv-row"><span>Reconciliation</span><strong>OpenRouter receipt polling + threshold alerts</strong></div>
+            <div class="kv-row"><span>Optimization guardrails</span><strong>Paired quality, p95 latency &amp; error gates</strong></div>
+            <div class="kv-row"><span>Change measurement</span><strong>Closed UTC before/after windows (ADR 0003)</strong></div>
+          </div>
+        </article>
+
+        <article class="panel-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+            <h3>2. Employee Harnesses &amp; Shadow Audit</h3>
+            <span class="badge emerald">Claude · Codex · Antigravity</span>
+          </div>
+          <p>Attribute engineering AI spend to specific projects or explicit Business-As-Usual (<span class="mono">__bau</span>) and activity types without capturing user prompts, code diffs, or command arguments.</p>
+          <div class="kv-list">
+            <div class="kv-row"><span>Capture mechanism</span><strong>Redacted OTLP loopback + PostToolUse hooks</strong></div>
+            <div class="kv-row"><span>Authority model</span><strong>Explicit user labels remain authoritative</strong></div>
+            <div class="kv-row"><span>Shadow evaluation</span><strong>Simple rules vs. self-hosted INT4 Laya</strong></div>
+            <div class="kv-row"><span>Pilot study baseline</span><strong>36 turns · 83 receipts · $0.023712528</strong></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- POLYGLOT SDKS & HARNESSES -->
+  <section id="integrations" class="section section-paper">
+    <div class="container">
+      <div class="section-head">
+        <div class="eyebrow">Polyglot Integration</div>
+        <h2>Drop into any service stack or developer harness.</h2>
+        <p>Verified in automated CI against live PostgreSQL across all 8 language runtimes and all 3 AI coding harnesses. Select a target to inspect the real minimal integration.</p>
+      </div>
+
+      <div class="code-shell">
+        <div class="code-toolbar">
+          <div class="tab-strip" id="sdk-tabs" role="tablist" aria-label="SDK and harness snippets">
+            <button class="tab-btn active" data-sdk="python">Python</button>
+            <button class="tab-btn" data-sdk="node">Node.js / TS</button>
+            <button class="tab-btn" data-sdk="go">Go</button>
+            <button class="tab-btn" data-sdk="dotnet">.NET 10</button>
+            <button class="tab-btn" data-sdk="jvm">Java / Kotlin</button>
+            <button class="tab-btn" data-sdk="ruby">Ruby</button>
+            <button class="tab-btn" data-sdk="php">PHP</button>
+            <button class="tab-btn" data-sdk="rust">Rust</button>
+            <button class="tab-btn" data-sdk="claude">Claude Code</button>
+            <button class="tab-btn" data-sdk="codex">Codex CLI</button>
+            <button class="tab-btn" data-sdk="antigravity">Antigravity Plugin</button>
+          </div>
+          <button class="btn sm" type="button" id="copy-sdk-btn">Copy snippet</button>
+        </div>
+
+        <pre class="code-block"><code id="sdk-code-content"></code></pre>
+
+        <div class="code-caption">
+          <span id="sdk-meta-framework"></span>
+          <span class="mono" id="sdk-meta-path"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRIVACY & TENANT ISOLATION INSPECTOR (ADR 0002) -->
+  <section id="privacy" class="section section-surface">
+    <div class="container">
+      <div class="section-head">
+        <div class="eyebrow">ADR 0002 · Structural Privacy Guarantee</div>
+        <h2>Prompt logging stays off — enforced at the local collector boundary.</h2>
+        <p>Unredacted prompt markers in Claude Code or Codex OTLP batches trigger immediate rejection before persistence. Every API query and CSV export scopes tenant identity from the validated SHA-256 credential digest or signed session cookie, never from client parameters.</p>
+      </div>
+
+      <div class="sub-pills" id="privacy-pills" role="group" aria-label="Select telemetry event sample">
+        <button class="pill-btn active" data-privacy="harness">Coding Harness Turn (Claude / Codex / Antigravity)</button>
+        <button class="pill-btn" data-privacy="agent">Deployed Agent Execution (Document Extraction)</button>
+      </div>
+
+      <div class="privacy-grid">
+        <div class="privacy-box">
+          <div class="privacy-box-head">
+            <span>Stays Local on Developer Laptop / App</span>
+            <span class="badge red">Never Transmitted</span>
+          </div>
+          <pre id="privacy-local-json"></pre>
+        </div>
+
+        <div class="privacy-box">
+          <div class="privacy-box-head">
+            <span>Accepted by Private Gauge Collector</span>
+            <span class="badge green">Metadata-Only Contract</span>
+          </div>
+          <pre id="privacy-collector-json"></pre>
+        </div>
+      </div>
+
+      <div class="cards-3" style="margin-top:18px;">
+        <div class="panel-card">
+          <h3>Credential-Scoped Tenants</h3>
+          <p>Identical workflow or turn IDs can exist across workspaces without cross-tenant leakage. All reads/writes filter by server-resolved principal.</p>
+        </div>
+        <div class="panel-card">
+          <h3>Distinct Role Keys</h3>
+          <p><span class="mono">ingest</span> writes telemetry, <span class="mono">read</span> reviews dashboards/exports, and <span class="mono">manage</span> updates optimization actions. Keys stay out of code.</p>
+        </div>
+        <div class="panel-card">
+          <h3>Automated CI Gates</h3>
+          <p>Pushes to <span class="mono">main</span> and pull requests run PostgreSQL tenant-isolation tests, prompt-privacy assertions, and static site checks.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FULL OFFLINE DEMO LAUNCHER -->
+  <section id="demo-tours" class="section section-paper">
+    <div class="container">
+      <div class="section-head">
+        <div class="eyebrow">Interactive Synthetic Sandbox</div>
+        <h2>Explore the full dashboard right now — zero signup, $0 backend.</h2>
+        <p>The embedded <span class="badge amber">Synthetic Data</span> dashboard runs locally in your browser with simulated projects, token buckets, rate cards, and replay evaluations. Try all three guided tours in under five minutes.</p>
+      </div>
+
+      <div class="cards-3">
+        <article class="tour-card">
+          <div>
+            <span class="badge emerald">Tour 1 · Trace Cost</span>
+            <h3 style="margin-top:10px;">Follow a dollar to a model call</h3>
+            <ol>
+              <li>Change Period &amp; Environment in <strong>Overview</strong>.</li>
+              <li>Open <strong>Usage explorer</strong>, group by model or project, and export CSV.</li>
+              <li>Inspect <strong>Projects → Document Intelligence</strong> token buckets and applied rate.</li>
+            </ol>
+          </div>
+          <a class="btn" href="./demo.html">Start Tour 1 in Demo →</a>
+        </article>
+
+        <article class="tour-card">
+          <div>
+            <span class="badge emerald">Tour 2 · Quality Gate</span>
+            <h3 style="margin-top:10px;">Test a cost change with replay</h3>
+            <ol>
+              <li>Open <strong>Recommendations → Right-size document extraction</strong>.</li>
+              <li>Inspect paired quality &amp; latency gates and exercise canary rollback.</li>
+              <li>Compare against <strong>Trim duplicated retrieval context</strong> (blocked by failing gate).</li>
+            </ol>
+          </div>
+          <a class="btn" href="./demo.html">Start Tour 2 in Demo →</a>
+        </article>
+
+        <article class="tour-card">
+          <div>
+            <span class="badge emerald">Tour 3 · Governance</span>
+            <h3 style="margin-top:10px;">Simulate savings &amp; audit trail</h3>
+            <ol>
+              <li>Open <strong>Savings simulator</strong> to adjust volume, cache hit %, and model tier.</li>
+              <li>Register a synthetic project, adjust a budget, or acknowledge an alert.</li>
+              <li>Inspect the live <strong>Audit log</strong> and reset changes in <strong>Settings</strong>.</li>
+            </ol>
+          </div>
+          <a class="btn" href="./demo.html">Start Tour 3 in Demo →</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5-MINUTE SELF-HOSTED PILOT -->
+  <section id="pilot" class="section section-surface">
+    <div class="container">
+      <div class="section-head">
+        <div class="eyebrow">Self-Hosted Evaluation Kit</div>
+        <h2>Run the private Docker Compose pilot on your own infrastructure in 5 minutes.</h2>
+        <p>PostgreSQL 17 on an internal network, least-privilege <span class="mono">gauge_runtime</span> role, Caddy TLS proxy, and synthetic document extraction fixtures — all configured with one script.</p>
+      </div>
+
+      <div class="code-shell">
+        <div class="code-toolbar">
+          <span class="mono" style="font-size:12.5px;font-weight:600;">deploy/prepare.py + deploy/compose.yml</span>
+          <button class="btn sm" type="button" id="copy-pilot-btn">Copy commands</button>
+        </div>
+        <pre class="code-block"><code id="pilot-commands">export GAUGE_PILOT_CONFIG_DIR="$PWD/.gauge-pilot"
+python3 deploy/prepare.py "$GAUGE_PILOT_CONFIG_DIR" --tenant pilot
+docker compose -f deploy/compose.yml up --build --detach --wait
+docker compose -f deploy/compose.yml exec -T collector python -m collector doctor
+# Open https://localhost:9443 and sign in with the `read` or `manage` key in tokens.json</code></pre>
+        <div class="code-caption">
+          <span>Requires Docker Compose + Python 3.11+ · Keys written mode <span class="mono">0600</span> outside repo</span>
+          <button class="btn primary sm" type="button" id="open-intake-btn-2">Generate Pilot Brief</button>
+        </div>
+      </div>
+
+      <!-- HONEST EVIDENCE & BOUNDARIES TABLE -->
+      <div class="section-head" style="margin-top:52px;margin-bottom:20px;">
+        <div class="eyebrow">Verification &amp; Scope Honesty</div>
+        <h2>What is proven today vs. what is roadmap.</h2>
+        <p>Per ADR 0001 and ADR 0003, synthetic demo fixtures and fixed pilot samples are explicitly labeled and never presented as unbounded customer benchmarks.</p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Capability</th>
+              <th>Verification Status</th>
+              <th>Evidence Scope &amp; Provenance</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>8 Language SDKs &amp; Collector API</strong></td>
+              <td><span class="badge green">CI Verified</span></td>
+              <td>Automated integration suite against PostgreSQL 17 across Python, Node/TS, Go, .NET 10, JVM, Ruby, PHP, and Rust.</td>
+            </tr>
+            <tr>
+              <td><strong>Tenant Isolation &amp; Prompt Privacy</strong></td>
+              <td><span class="badge green">CI Verified</span></td>
+              <td>Dedicated CI checks fail if tenant filters drift or any unredacted prompt marker leaks through capture receivers.</td>
+            </tr>
+            <tr>
+              <td><strong>Harness Spend &amp; Shadow Scorecard</strong></td>
+              <td><span class="badge emerald">Fixed Pilot Sample</span></td>
+              <td>Nov 29, 2026 sample: 36 labeled turns, 83 matched OpenRouter receipts ($0.023712528). Simple rules 91.7% (0 wrong) vs. Laya 58.3%.</td>
+            </tr>
+            <tr>
+              <td><strong>OpenRouter DeepSeek Receipt Match &amp; Email Alerts</strong></td>
+              <td><span class="badge emerald">Private Pilot Verified</span></td>
+              <td>Per-generation receipt polling reconciles estimates vs. charges; alert outbox verified on loopback (live Resend sender optional).</td>
+            </tr>
+            <tr>
+              <td><strong>Offline Dashboard Tours &amp; Replay Previews</strong></td>
+              <td><span class="badge amber">Synthetic Fixture</span></td>
+              <td>Uses deterministic generated dataset (<span class="mono">REC-1042..1057</span>) for browser evaluation; does not reflect live customer traffic.</td>
+            </tr>
+            <tr>
+              <td><strong>Public Package Registries &amp; Invoice Sync</strong></td>
+              <td><span class="badge">Roadmap</span></td>
+              <td>SDKs currently install from local repo builds/artifacts; settled multi-vendor invoice import remains planned post-pilot work.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span class="mark" aria-hidden="true"><i></i></span>
+      <span><strong>Gauge · AI FinOps</strong> · Built for transparent unit economics &amp; metadata-only developer telemetry.</span>
+    </div>
+    <div style="display:flex;gap:16px;flex-wrap:wrap;">
+      <a href="./demo.html">Interactive Synthetic Demo</a>
+      <a href="#surfaces">Architecture (ADRs 0001–0003)</a>
+      <a href="#privacy">Privacy Boundary</a>
+      <a href="#pilot">5-Min Pilot Kit</a>
+    </div>
+  </div>
+</footer>
+
+<!-- CLIENT-SIDE DESIGN PARTNER PILOT BRIEF MODAL ($0 COST, ZERO EXTERNAL FORM SERVICE) -->
+<dialog id="intake-dialog" aria-labelledby="intake-title">
+  <div class="dialog-head">
+    <div>
+      <h3 id="intake-title">Design Partner Pilot Brief</h3>
+      <p style="font-size:12.5px;color:var(--muted);margin-top:2px;">Generates a clean evaluation brief locally in your browser — nothing is sent to a third-party tracker.</p>
+    </div>
+    <form method="dialog"><button class="btn sm" aria-label="Close modal">Close</button></form>
+  </div>
+  <form id="intake-form" class="dialog-body">
+    <label class="field">Team / Company Name
+      <input name="company" type="text" required placeholder="e.g., Acme Platform Engineering" maxlength="80">
+    </label>
+    <label class="field">Primary Surface of Interest
+      <select name="surface">
+        <option value="Both deployed agents and coding harnesses">Both deployed agents &amp; coding harnesses</option>
+        <option value="Employee coding harnesses (Claude Code, Codex, Antigravity)">Employee coding harnesses (Claude Code, Codex, Antigravity)</option>
+        <option value="Deployed agent unit economics &amp; paired replay">Deployed agent unit economics &amp; paired replay</option>
+      </select>
+    </label>
+    <label class="field">Primary Stack / Runtimes
+      <input name="stack" type="text" required placeholder="e.g., Python FastAPI, .NET 10, Claude Code (35 engineers)" maxlength="120">
+    </label>
+    <label class="field">Top FinOps Goal for 2-Week Pilot
+      <textarea name="goal" rows="3" placeholder="e.g., Attribute coding harness spend across 4 repos without prompt logging, and verify a prompt-caching change." maxlength="300"></textarea>
+    </label>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:4px;">
+      <button class="btn" type="submit">Generate &amp; Copy Brief</button>
+    </div>
+    <pre id="generated-brief" class="code-block" style="display:none;font-size:11.5px;padding:12px;border-radius:8px;"></pre>
+  </form>
+</dialog>
+
+<div class="toast" id="site-toast" role="status" aria-live="polite"></div>
+</body>
+</html>
