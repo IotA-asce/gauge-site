@@ -1,8 +1,11 @@
-# Gauge · AI FinOps (Public Showcase & Synthetic Demo)
+# Gauge · Public Showcase & Interactive Documentation
 
-Static product showcase and browser-local synthetic demo workspace for **Gauge**, hosted via GitHub Pages:
+Minimalist multi-page product overview, 5-minute Docker Compose quickstart, field optimization case study, interactive documentation, and client-side synthetic demo for **Gauge** (privacy-first AI FinOps).
 
-- **Live Showcase:** https://iota-asce.github.io/gauge-site/
-- **Interactive Synthetic Demo:** https://iota-asce.github.io/gauge-site/demo.html
+- **Overview & Live Workbench:** [`index.html`](https://iota-asce.github.io/gauge-site/)
+- **5-Minute Quickstart:** [`quickstart.html`](https://iota-asce.github.io/gauge-site/quickstart.html)
+- **Guides & Benchmarks:** [`guides.html`](https://iota-asce.github.io/gauge-site/guides.html)
+- **Interactive Documentation:** [`docs/`](https://iota-asce.github.io/gauge-site/docs/) ([SDKs & Contract](https://iota-asce.github.io/gauge-site/docs/sdks.html) · [Harnesses](https://iota-asce.github.io/gauge-site/docs/harnesses.html) · [Privacy](https://iota-asce.github.io/gauge-site/docs/privacy.html) · [Collector CLI & API](https://iota-asce.github.io/gauge-site/docs/api.html))
+- **Offline Synthetic Demo:** [`demo.html`](https://iota-asce.github.io/gauge-site/demo.html)
 
-Runs 100% client-side with synthetic fixtures and published study figures. Zero personal data, zero backend secrets, and zero external tracking.
+Contains static frontend assets only — zero private infrastructure details, secrets, or personal telemetry.

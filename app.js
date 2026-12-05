@@ -1,56 +1,26 @@
 'use strict';
 
 (() => {
-  const $ = (sel) => document.querySelector(sel);
-  const toastEl = $('#site-toast');
-  let toastTimer = null;
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
-  function notify(msg) {
-    if (!toastEl) return;
-    clearTimeout(toastTimer);
-    toastEl.textContent = msg;
-    toastTimer = setTimeout(() => { toastEl.textContent = ''; }, 2600);
-  }
-
-  /* 1. Theme Persistence */
-  const themeSelect = $('#theme-select');
-  function applyTheme(mode) {
-    const dark = mode === 'dark' || (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-    if (dark) document.documentElement.dataset.theme = 'dark';
-    else delete document.documentElement.dataset.theme;
-  }
-
-  try {
-    const param = new URLSearchParams(window.location.search).get('theme');
-    const saved = (param === 'light' || param === 'dark') ? param : (localStorage.getItem('gauge-site-theme') || 'system');
-    applyTheme(saved);
-    if (themeSelect) {
-      themeSelect.value = saved;
-      themeSelect.addEventListener('change', () => {
-        localStorage.setItem('gauge-site-theme', themeSelect.value);
-        applyTheme(themeSelect.value);
-      });
-    }
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-      if ((localStorage.getItem('gauge-site-theme') || 'system') === 'system') {
-        applyTheme('system');
-      }
-    });
-  } catch { /* Safe fallback without localStorage */ }
-
-  /* 2. Hero Interactive Ledger Workbench */
+  /* ================================================================
+     1. HOMEPAGE: 3-Mode Interactive Ledger Workbench
+     ================================================================ */
   const provenanceBadge = $('#ledger-provenance-badge');
   const scenarioData = {
     'REC-1042': {
       title: 'Right-size document extraction',
       workflow: 'docs / extract · Synthetic Fixture',
       savings: '$420/mo',
-      costDelta: '$0.143 → $0.061 / run (-57.3%)',
-      quality: '99.2% → 99.0% (within -0.5% floor)',
-      latency: '1,320 ms → 980 ms p95 (-25.8%)',
-      errors: '0.8% → 0.9% (within +0.5% cap)',
+      costDelta: '$0.143 -> $0.061 / run (-57.3%)',
+      quality: '99.2% -> 99.0%',
+      qualitySub: 'Within -0.5% floor',
+      latency: '1,320 -> 980 ms',
+      latencySub: '-25.8% p95',
+      errors: '0.8% -> 0.9% (within +0.5% cap)',
       status: 'PASS · Canary 5% Ready',
-      statusClass: 'green',
+      statusClass: 'good',
       noteClass: '',
       note: '1,240 schema-constrained replay cases pass field-level equivalence on compact-mini with frontier-large fallback.'
     },
@@ -58,12 +28,14 @@
       title: 'Cache support prompt prefix',
       workflow: 'support / resolve · Synthetic Fixture',
       savings: '$270/mo',
-      costDelta: '$0.175 → $0.112 / run (-36.0%)',
-      quality: '98.6% → 98.6% (unchanged)',
-      latency: '1,620 ms → 1,390 ms p95 (-14.2%)',
-      errors: '1.4% → 1.4% (unchanged)',
+      costDelta: '$0.175 -> $0.112 / run (-36.0%)',
+      quality: '98.6% -> 98.6%',
+      qualitySub: 'Unchanged quality',
+      latency: '1,620 -> 1,390 ms',
+      latencySub: '-14.2% p95',
+      errors: '1.4% -> 1.4% (unchanged)',
       status: 'PASS · Cache Prefix Validated',
-      statusClass: 'green',
+      statusClass: 'good',
       noteClass: '',
       note: 'Reordering [instructions, request, history] stabilizes the cached prefix without altering model weights or output quality.'
     },
@@ -71,124 +43,119 @@
       title: 'Trim duplicated retrieval context',
       workflow: 'research / brief · Synthetic Fixture',
       savings: '$95/mo est.',
-      costDelta: '$0.098 → $0.071 / run (-27.6%)',
-      quality: '97.7% → 96.6% (-1.1% · BELOW FLOOR)',
-      latency: '1,160 ms → 940 ms p95 (-19.0%)',
-      errors: '2.3% → 3.4% (+1.1% · EXCEEDS CAP)',
+      costDelta: '$0.098 -> $0.071 / run (-27.6%)',
+      quality: '97.7% -> 96.6%',
+      qualitySub: '-1.1% · BELOW FLOOR',
+      latency: '1,160 -> 940 ms',
+      latencySub: '-19.0% p95',
+      errors: '2.3% -> 3.4% (+1.1% · EXCEEDS CAP)',
       status: 'BLOCKED · Failed Quality Gate',
-      statusClass: 'red',
-      noteClass: 'danger',
-      note: 'Gate triggered: aggressive retrieval limit drops citations on longer cases. Gauge blocks auto-rollout before production regression.'
+      statusClass: 'bad',
+      noteClass: 'bad',
+      note: 'Gate triggered: aggressive retrieval limit drops citations on longer cases. Gauge blocks rollout before production regression.'
     }
   };
 
   function renderScenario(id) {
-    const s = scenarioData[id];
     const out = $('#agent-scenario-output');
-    if (!s || !out) return;
+    const s = scenarioData[id];
+    if (!out || !s) return;
     out.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
+      <div class="wb-head">
         <div>
-          <strong style="font-size:14.5px;">${s.title}</strong>
-          <div class="mono" style="font-size:11.5px;color:var(--muted);">${s.workflow}</div>
+          <div class="wb-title">${s.title}</div>
+          <div class="wb-sub">${s.workflow}</div>
         </div>
-        <span class="badge ${s.statusClass}">${s.status}</span>
+        <span class="status-tag ${s.statusClass}"><span class="status-dot"></span>${s.status}</span>
       </div>
-      <div class="metric-row">
-        <div class="metric-card">
+      <div class="wb-metrics">
+        <div class="wb-metric">
           <small>Estimated Impact</small>
           <strong>${s.savings}</strong>
-          <div class="delta good">${s.costDelta}</div>
+          <span class="good">${s.costDelta}</span>
         </div>
-        <div class="metric-card">
+        <div class="wb-metric">
           <small>Replay Quality</small>
-          <strong>${s.quality.split('(')[0].trim()}</strong>
-          <div class="delta ${s.statusClass === 'red' ? 'bad' : 'good'}">${s.quality.split('(')[1].replace(')', '')}</div>
+          <strong>${s.quality}</strong>
+          <span class="${s.statusClass === 'bad' ? 'bad' : 'good'}">${s.qualitySub}</span>
         </div>
-        <div class="metric-card">
+        <div class="wb-metric">
           <small>p95 Latency</small>
-          <strong>${s.latency.split('(')[0].trim()}</strong>
-          <div class="delta good">${s.latency.split('(')[1].replace(')', '')}</div>
+          <strong>${s.latency}</strong>
+          <span class="good">${s.latencySub}</span>
         </div>
       </div>
-      <div class="gate-list">
-        <div class="gate-row"><span>Error budget check</span><span class="mono">${s.errors}</span></div>
-        <div class="gate-row"><span>Provenance</span><span class="mono">Synthetic paired replay fixture</span></div>
+      <div class="wb-rows">
+        <div class="wb-row"><span class="wb-row-k">Error budget check</span><span class="wb-row-v">${s.errors}</span></div>
+        <div class="wb-row"><span class="wb-row-k">Provenance</span><span class="wb-row-v">Synthetic paired replay fixture</span></div>
       </div>
-      <div class="ledger-note ${s.noteClass}">${s.note}</div>
+      <div class="wb-note ${s.noteClass}">${s.note}</div>
     `;
   }
 
   const harnessCohort = {
     all: {
-      badge: 'Fixed Nov 29 Pilot Sample (36 turns)',
       turns: '36 labeled turns',
-      receipts: '83 matched receipts',
+      receipts: '83 receipts',
       spend: '$0.023712528',
       breakdown: [
-        ['Simple Rules Classifier', '33 / 36 (91.7%)', '$0 misattributed · $0.001938042 abstained'],
-        ['Self-Hosted Laya (INT4)', '21 / 36 (58.3%)', '87,640 tokens ($0.008546784) wrong'],
-        ['Prompt Text Logged', '0 / 36 turns (0%)', 'All prompt markers redacted locally']
+        ['Simple Rules Classifier', '33 / 36 (91.7%) · $0 wrong ($0.001938042 abstained)'],
+        ['Self-Hosted Laya (INT4)', '21 / 36 (58.3%) · 87,640 tokens ($0.008546784) wrong'],
+        ['Prompt Text Logged', '0 / 36 turns (0%) · local redaction enforced']
       ],
-      note: 'Explicit project & BAU labels stay authoritative. Shadow rules and local Laya are graded against matched OpenRouter receipts.'
+      note: 'Fixed Nov 29, 2026 sample: 36 labeled turns and 83 matched OpenRouter receipts. Explicit labels remain authoritative.'
     },
     'claude-code': {
-      badge: 'Claude Code · OTLP + PostToolUse',
-      turns: 'OTLP loopback + hooks',
-      receipts: 'Allowlisted ops only',
+      turns: 'OTLP loopback',
+      receipts: 'PostToolUse ops',
       spend: 'prompt_logging=false',
       breakdown: [
-        ['Captured Signals', 'test-run, file-edit, search', 'Tool paths & args stripped on device'],
-        ['Auth & Identity', 'Pseudonymous session ID', 'Scoped via GAUGE_INGEST_KEY'],
-        ['Safety Guardrail', 'Reject on unredacted text', 'Halts batch capture immediately']
+        ['Captured Signals', 'test-run, file-edit, search (paths stripped)'],
+        ['Auth & Identity', 'Pseudonymous session ID via GAUGE_INGEST_KEY'],
+        ['Safety Guardrail', 'Rejects batch on any unredacted prompt marker']
       ],
-      note: 'Wrapper forces OTLP HTTP/JSON to an authenticated loopback receiver while stripping GAUGE_INGEST_KEY from child env.'
+      note: 'Forces OTLP HTTP/JSON to an authenticated loopback receiver while stripping GAUGE_INGEST_KEY from child env.'
     },
     codex: {
-      badge: 'Codex CLI · Responses Normalization',
-      turns: 'codex.sse_event + tool_result',
-      receipts: 'Warmup pings skipped',
+      turns: 'codex.sse_event',
+      receipts: 'Warmups skipped',
       spend: 'otel.log_user_prompt=false',
       breakdown: [
-        ['Token Normalization', '4 buckets from response.completed', 'Skips websocket prewarm noise'],
-        ['Operation Projection', 'exec_command, apply_patch', 'Reduced locally on loopback'],
-        ['Config Lock', 'Rejects -c otel.* overrides', 'Guarantees prompt logging stays off']
+        ['Token Normalization', '4 buckets from response.completed'],
+        ['Operation Projection', 'exec_command, apply_patch reduced locally'],
+        ['Config Lock', 'Rejects -c otel.* overrides cleanly']
       ],
-      note: 'Verified across parallel multi-turn Codex runs: zero prompt text persisted, full token bucket normalization.'
+      note: 'Normalizes completed OpenAI Responses token buckets and skips websocket warmup pings without storing prompt text.'
     },
     antigravity: {
-      badge: 'Antigravity · Zero-Wrapper Native Plugin',
-      turns: 'PostToolUse + Stop hooks',
-      receipts: 'fcntl.flock process-safe',
-      spend: 'macOS Keychain credential',
+      turns: 'Native Hooks',
+      receipts: 'fcntl.flock safe',
+      spend: 'Keychain secret',
       breakdown: [
-        ['Workspace Binding', 'Project slug or explicit __bau', 'Bound once per directory'],
-        ['Subagent Turns', 'SYSTEM_MESSAGE boundary split', 'Cross-midnight UTC preserved'],
-        ['Zero Duplicates', 'Post-I/O ack state merge', 'Safe under concurrent sessions']
+        ['Workspace Binding', 'Project slug or explicit __bau per directory'],
+        ['Subagent Turns', 'SYSTEM_MESSAGE split; cross-midnight UTC preserved'],
+        ['Zero Duplicates', 'Post-I/O ack state merge for concurrent runs']
       ],
-      note: 'Install once via install.sh, run connect --key-stdin, and bind repositories with zero per-session CLI wrappers.'
+      note: 'Zero per-session wrappers: install once via install.sh, store key in Keychain, and bind repositories.'
     }
   };
 
   function renderHarness(key) {
-    const h = harnessCohort[key];
     const out = $('#harness-preview-output');
-    if (!h || !out) return;
+    const h = harnessCohort[key];
+    if (!out || !h) return;
     out.innerHTML = `
-      <div class="metric-row">
-        <div class="metric-card"><small>Capture Unit</small><strong style="font-size:14.5px;">${h.turns}</strong></div>
-        <div class="metric-card"><small>Verification</small><strong style="font-size:14.5px;">${h.receipts}</strong></div>
-        <div class="metric-card"><small>Guardrail / Spend</small><strong style="font-size:14.5px;">${h.spend}</strong></div>
+      <div class="wb-metrics">
+        <div class="wb-metric"><small>Capture Unit</small><strong>${h.turns}</strong></div>
+        <div class="wb-metric"><small>Verification</small><strong>${h.receipts}</strong></div>
+        <div class="wb-metric"><small>Guardrail / Spend</small><strong>${h.spend}</strong></div>
       </div>
-      <div class="gate-list">
-        ${h.breakdown.map(([k, v, sub]) => `
-          <div class="gate-row">
-            <div><strong>${k}</strong><div style="font-size:11.5px;color:var(--muted);">${sub}</div></div>
-            <span class="mono">${v}</span>
-          </div>
-        `).join('')}
+      <div class="wb-rows">
+        ${h.breakdown
+          .map(([k, v]) => `<div class="wb-row"><span class="wb-row-k">${k}</span><span class="wb-row-v">${v}</span></div>`)
+          .join('')}
       </div>
-      <div class="ledger-note">${h.note}</div>
+      <div class="wb-note">${h.note}</div>
     `;
   }
 
@@ -197,31 +164,31 @@
     if (!out) return;
     const complete = mode === 'complete';
     out.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
+      <div class="wb-head">
         <div>
-          <strong style="font-size:14.5px;">Action: Enable Prefix Cache on Extraction (Synthetic)</strong>
-          <div class="mono" style="font-size:11.5px;color:var(--muted);">Synthetic UTC Windows: Nov 10–16 vs. Nov 18–24</div>
+          <div class="wb-title">Action: Enable Prefix Cache on Extraction (Synthetic)</div>
+          <div class="wb-sub">Synthetic Closed UTC Windows: Nov 10–16 vs. Nov 18–24</div>
         </div>
-        <span class="badge ${complete ? 'green' : 'amber'}">${complete ? 'Synthetic Example · Eligible' : 'Synthetic Example · Held'}</span>
+        <span class="status-tag ${complete ? 'good' : 'warn'}"><span class="status-dot"></span>${complete ? 'Synthetic Example · Eligible' : 'Synthetic Example · Held'}</span>
       </div>
-      <div class="metric-row">
-        <div class="metric-card">
+      <div class="wb-metrics">
+        <div class="wb-metric">
           <small>Receipt Coverage</small>
           <strong>${complete ? '100% (412/412)' : '72% (297/412)'}</strong>
-          <div class="delta ${complete ? 'good' : 'bad'}">${complete ? 'Eligible for actual comparison' : 'Waiting for late receipts'}</div>
+          <span class="${complete ? 'good' : 'bad'}">${complete ? 'Eligible for comparison' : 'Waiting for receipts'}</span>
         </div>
-        <div class="metric-card">
+        <div class="wb-metric">
           <small>Observed Spend Delta</small>
           <strong>${complete ? '-$184.20' : 'Suppressed'}</strong>
-          <div class="delta">${complete ? 'Volume-adjusted: -$201.40' : 'ADR 0003 blocks unverified claim'}</div>
+          <span>${complete ? 'At after volume: -$201.40' : 'ADR 0003 blocks unverified claim'}</span>
         </div>
-        <div class="metric-card">
-          <small>KPI &amp; Quality Check</small>
+        <div class="wb-metric">
+          <small>KPI &amp; Quality</small>
           <strong>99.4% OK</strong>
-          <div class="delta good">+0.1% vs baseline · p95 -19%</div>
+          <span class="good">+0.1% vs baseline · p95 -19%</span>
         </div>
       </div>
-      <div class="ledger-note ${complete ? '' : 'warn'}">
+      <div class="wb-note ${complete ? '' : 'warn'}">
         ${complete
           ? 'Both non-overlapping closed UTC windows hold positive denominators and 100% matched provider receipts. Safe to report net savings.'
           : 'ADR 0003 invariant: when matched provider receipt coverage is incomplete, Gauge withholds verified savings claims until late receipts settle.'}
@@ -229,62 +196,68 @@
     `;
   }
 
-  const modeTabs = document.querySelectorAll('[data-mode]');
-  modeTabs.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const mode = btn.dataset.mode;
-      modeTabs.forEach((b) => {
-        const active = b === btn;
-        b.classList.toggle('active', active);
-        b.setAttribute('aria-selected', String(active));
-      });
-      document.querySelectorAll('.tab-pane').forEach((p) => p.classList.toggle('active', p.id === `pane-${mode}`));
-      if (provenanceBadge) {
-        if (mode === 'agents') {
-          provenanceBadge.textContent = 'Synthetic Demo Fixture';
-          provenanceBadge.className = 'badge amber';
-        } else if (mode === 'harnesses') {
-          provenanceBadge.textContent = 'Fixed Nov 29 Pilot Sample';
-          provenanceBadge.className = 'badge emerald';
-        } else {
-          provenanceBadge.textContent = 'Synthetic ADR 0003 Example';
-          provenanceBadge.className = 'badge amber';
+  const modeTabs = $$('[data-mode]');
+  if (modeTabs.length > 0) {
+    modeTabs.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.mode;
+        modeTabs.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-selected', String(active));
+        });
+        $$('.tab-pane').forEach((p) => p.classList.toggle('active', p.id === `pane-${mode}`));
+        if (provenanceBadge) {
+          if (mode === 'agents') {
+            provenanceBadge.innerHTML = '<span class="status-dot"></span>Synthetic Demo Fixture';
+            provenanceBadge.className = 'status-tag warn';
+          } else if (mode === 'harnesses') {
+            provenanceBadge.innerHTML = '<span class="status-dot"></span>Fixed Nov 29 Pilot Sample';
+            provenanceBadge.className = 'status-tag good';
+          } else {
+            provenanceBadge.innerHTML = '<span class="status-dot"></span>Synthetic ADR 0003 Example';
+            provenanceBadge.className = 'status-tag warn';
+          }
         }
-      }
+      });
     });
-  });
 
-  document.querySelectorAll('#scenario-pills .pill-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('#scenario-pills .pill-btn').forEach((b) => b.classList.toggle('active', b === btn));
-      renderScenario(btn.dataset.scenario);
+    $$('#scenario-pills .filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        $$('#scenario-pills .filter-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        renderScenario(btn.dataset.scenario);
+      });
     });
-  });
 
-  document.querySelectorAll('#harness-pills .pill-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('#harness-pills .pill-btn').forEach((b) => b.classList.toggle('active', b === btn));
-      renderHarness(btn.dataset.harness);
+    $$('#harness-pills .filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        $$('#harness-pills .filter-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        renderHarness(btn.dataset.harness);
+      });
     });
-  });
 
-  document.querySelectorAll('#receipt-pills .pill-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('#receipt-pills .pill-btn').forEach((b) => b.classList.toggle('active', b === btn));
-      renderActionPreview(btn.dataset.coverage);
+    $$('#receipt-pills .filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        $$('#receipt-pills .filter-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        renderActionPreview(btn.dataset.coverage);
+      });
     });
-  });
 
-  renderScenario('REC-1042');
-  renderHarness('all');
-  renderActionPreview('complete');
+    renderScenario('REC-1042');
+    renderHarness('all');
+    renderActionPreview('complete');
+  }
 
-  /* 3. Polyglot SDK & Harness Snippets */
-  const snippets = {
-    python: {
-      framework: 'FastAPI / Starlette ASGI, Flask WSGI, Django 5.2, plus optional SQLite durable spool',
-      path: 'sdks/python/README.md',
-      code: `import os
+  /* ================================================================
+     2. DOCS / SDKs: 8-Language Polyglot Switcher
+     ================================================================ */
+  const sdkCodeEl = $('#sdk-code-content');
+  if (sdkCodeEl) {
+    const snippets = {
+      python: {
+        framework: 'FastAPI / Starlette ASGI, Flask WSGI, Django 5.2, plus optional SQLite durable spool',
+        path: 'sdks/python/README.md',
+        code: `import os
 from gauge_finops import Client, Instrument, normalize_openai_usage
 
 gauge = Client(
@@ -306,11 +279,11 @@ run.measure(fields, 7)
 run.finish("success")
 while gauge.pending:
     gauge.flush()`
-    },
-    node: {
-      framework: 'Express 4/5 & Fastify 5 with ESM, CommonJS, and TypeScript types',
-      path: 'sdks/javascript/README.md',
-      code: `import { Client, instrument, normalizeAnthropicUsage } from 'gauge-finops';
+      },
+      node: {
+        framework: 'Express 4/5 & Fastify 5 with ESM, CommonJS, and full TypeScript types',
+        path: 'sdks/javascript/README.md',
+        code: `import { Client, instrument, normalizeAnthropicUsage } from 'gauge-finops';
 
 const gauge = new Client({
   endpoint: 'https://your-gauge-host/v1/telemetry',
@@ -331,11 +304,11 @@ run.usage({
 run.measure(fields, 7);
 run.finish('success');
 while (gauge.pending) await gauge.flush();`
-    },
-    go: {
-      framework: 'net/http & chi v5 middleware · Go 1.25+',
-      path: 'sdks/go/README.md',
-      code: `sdk, err := gauge.New(gauge.Config{
+      },
+      go: {
+        framework: 'net/http & chi v5 middleware · Go 1.25+',
+        path: 'sdks/go/README.md',
+        code: `sdk, err := gauge.New(gauge.Config{
     Endpoint:    "https://your-gauge-host/v1/telemetry",
     Project:     "documents",
     Environment: "production",
@@ -353,15 +326,16 @@ _, err = exec.Usage(gauge.Usage{
     TokenUsage: tokens,
     Status:     gauge.Success,
 })`
-    },
-    dotnet: {
-      framework: 'ASP.NET Core middleware & minimal APIs · .NET 10',
-      path: 'sdks/dotnet/README.md',
-      code: `var sdk = new GaugeClient(new ClientOptions
+      },
+      dotnet: {
+        framework: 'ASP.NET Core middleware & minimal APIs · .NET 10',
+        path: 'sdks/dotnet/README.md',
+        code: `var sdk = new GaugeClient(new ClientOptions
 {
     Endpoint = new Uri("https://your-gauge-host/v1/telemetry"),
     Project = "documents",
-    Environment = "production"
+    Environment = "production",
+    ApiKey = Environment.GetEnvironmentVariable("GAUGE_INGEST_KEY")
 });
 var extracted = new Instrument("document.fields.extracted", MetricKind.Counter, "{field}");
 
@@ -371,11 +345,11 @@ app.MapPost("/extract", (HttpContext ctx) =>
     ctx.GetGaugeExecution()?.Measure(extracted, 7);
     return Results.NoContent();
 });`
-    },
-    jvm: {
-      framework: 'Java 17+ & Kotlin with Spring Boot MVC (Jakarta Servlet 6+)',
-      path: 'sdks/jvm/README.md',
-      code: `@Bean
+      },
+      jvm: {
+        framework: 'Java 17+ & Kotlin with Spring Boot MVC (Jakarta Servlet 6+)',
+        path: 'sdks/jvm/README.md',
+        code: `@Bean
 GaugeServletFilter gaugeFilter(GaugeClient sdk) {
     return new GaugeServletFilter(sdk, "documents.http");
 }
@@ -384,22 +358,22 @@ GaugeServletFilter gaugeFilter(GaugeClient sdk) {
 val run = sdk.start("extract")
 run.measure(Execution.Instrument("document.fields.extracted", Execution.MetricKind.COUNTER, "{field}"), 7.0)
 run.finish(Execution.Outcome.SUCCESS)`
-    },
-    ruby: {
-      framework: 'Rack 3 middleware & standalone execution client · Ruby 3.1+',
-      path: 'sdks/ruby/README.md',
-      code: `gauge = GaugeFinOps::Client.new(
+      },
+      ruby: {
+        framework: 'Rack 3 middleware & standalone execution client · Ruby 3.1+',
+        path: 'sdks/ruby/README.md',
+        code: `gauge = GaugeFinOps::Client.new(
   endpoint: "https://your-gauge-host/v1/telemetry",
   project: "documents",
   environment: "production",
   api_key: ENV.fetch("GAUGE_INGEST_KEY")
 )
 app = GaugeFinOps::RackMiddleware.new(app, client: gauge, workflow: "documents.http")`
-    },
-    php: {
-      framework: 'PSR-15 middleware (verified on Slim 4) · PHP 8.3+',
-      path: 'sdks/php/README.md',
-      code: `$gauge = new Client(
+      },
+      php: {
+        framework: 'PSR-15 middleware (verified on Slim 4) · PHP 8.3+',
+        path: 'sdks/php/README.md',
+        code: `$gauge = new Client(
     endpoint: 'https://your-gauge-host/v1/telemetry',
     project: 'documents',
     environment: 'production',
@@ -408,71 +382,109 @@ app = GaugeFinOps::RackMiddleware.new(app, client: gauge, workflow: "documents.h
 $run = $gauge->execution('extract');
 $run->usage('openai', 'example-model', OpenAiUsage::normalize($rawUsage, 'responses'), status: 'success');
 $run->finish('success');`
-    },
-    rust: {
-      framework: 'Axum 0.8 Tower layer & bounded async queue · Rust 1.87+',
-      path: 'sdks/rust/README.md',
-      code: `let gauge = Client::new(ClientOptions::new("https://your-gauge-host/v1/telemetry", "documents", "production"))?;
+      },
+      rust: {
+        framework: 'Axum 0.8 Tower layer & bounded async queue · Rust 1.87+',
+        path: 'sdks/rust/README.md',
+        code: `let gauge = Client::new(
+    ClientOptions::new("https://your-gauge-host/v1/telemetry", "documents", "production")
+        .with_api_key(std::env::var("GAUGE_INGEST_KEY")?)
+)?;
 let app = Router::new()
     .route("/extract", post(handler))
     .layer(gauge_finops::axum::GaugeLayer::new(gauge.clone(), "documents.http")?);`
-    },
-    claude: {
-      framework: 'Claude Code OTLP loopback receiver + PostToolUse allowlisted operation projection',
-      path: 'harnesses/claude_code.py',
-      code: `export GAUGE_HARNESS_ORIGIN="https://your-private-gauge-host"
-# GAUGE_INGEST_KEY loaded from secret store (removed from Claude Code's own environment)
+      }
+    };
 
-python3 -m harnesses.claude_code --project documents --activity implementation
+    function renderSdk(id) {
+      const s = snippets[id];
+      if (!s) return;
+      sdkCodeEl.textContent = s.code;
+      $('#sdk-meta-framework').textContent = s.framework;
+      $('#sdk-meta-path').textContent = s.path;
+    }
+
+    $$('#sdk-tabs .tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        $$('#sdk-tabs .tab-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        renderSdk(btn.dataset.sdk);
+      });
+    });
+    renderSdk('python');
+  }
+
+  /* ================================================================
+     3. DOCS / HARNESSES: 3-Adapter Switcher
+     ================================================================ */
+  const harnessCodeEl = $('#harness-code-content');
+  if (harnessCodeEl) {
+    const harnessSnippets = {
+      claude: {
+        meta: 'OTLP HTTP/JSON loopback receiver + PostToolUse allowlisted operation projection',
+        path: 'harnesses/claude_code.py',
+        code: `export GAUGE_HARNESS_ORIGIN="https://your-private-gauge-host"
+# GAUGE_INGEST_KEY read from secret store and stripped from Claude Code's child env
+
+python3 -m harnesses.claude_code --project atlas --activity testing
+python3 -m harnesses.claude_code --project beacon --activity documentation -- -p 'Draft release note.'
 python3 -m harnesses.claude_code --bau --activity communication`
-    },
-    codex: {
-      framework: 'Codex CLI OTLP wrapper with enforced otel.log_user_prompt=false',
-      path: 'harnesses/codex.py',
-      code: `export GAUGE_HARNESS_ORIGIN="https://your-private-gauge-host"
-# Rejects -c otel.* overrides; normalizes codex.sse_event (response.completed) tokens
+      },
+      codex: {
+        meta: 'Enforces -c otel.log_user_prompt=false; normalizes codex.sse_event (response.completed)',
+        path: 'harnesses/codex.py',
+        code: `export GAUGE_HARNESS_ORIGIN="https://your-private-gauge-host"
+# Rejects -c otel.* overrides; skips websocket warmup pings cleanly
 
-python3 -m harnesses.codex --project documents --activity testing -- exec --ephemeral 'Run test suite.'
+python3 -m harnesses.codex --project atlas --activity testing -- exec --ephemeral 'Run unit tests.'
 python3 -m harnesses.codex --bau --activity documentation`
-    },
-    antigravity: {
-      framework: 'Native Antigravity plugin with Keychain auth & lifecycle hooks (no wrapper)',
-      path: 'plugins/antigravity-gauge/README.md',
-      code: `bash plugins/antigravity-gauge/scripts/install.sh
+      },
+      antigravity: {
+        meta: 'Native Antigravity plugin with Keychain credentials & automatic PostInvocation + Stop hooks',
+        path: 'plugins/antigravity-gauge/README.md',
+        code: `bash plugins/antigravity-gauge/scripts/install.sh
 python3 ~/.gemini/config/plugins/gauge/scripts/gauge_plugin.py connect \\
   --origin https://your-private-gauge-host --key-stdin < /path/to/ingest-key
 python3 ~/.gemini/config/plugins/gauge/scripts/gauge_plugin.py bind \\
-  --workspace "$PWD" --project documents --activity implementation`
-    }
-  };
+  --workspace "$PWD" --project atlas --activity implementation
 
-  function renderSdk(id) {
-    const s = snippets[id];
-    if (!s) return;
-    $('#sdk-code-content').textContent = s.code;
-    $('#sdk-meta-framework').textContent = s.framework;
-    $('#sdk-meta-path').textContent = s.path;
+# Explicit Business-As-Usual bucket:
+python3 ~/.gemini/config/plugins/gauge/scripts/gauge_plugin.py bind \\
+  --workspace "$PWD" --bau --activity communication`
+      }
+    };
+
+    function renderHarnessSnippet(id) {
+      const h = harnessSnippets[id];
+      if (!h) return;
+      harnessCodeEl.textContent = h.code;
+      $('#harness-meta-desc').textContent = h.meta;
+      $('#harness-meta-path').textContent = h.path;
+    }
+
+    $$('#harness-adapter-tabs .tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        $$('#harness-adapter-tabs .tab-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        renderHarnessSnippet(btn.dataset.adapter);
+      });
+    });
+    renderHarnessSnippet('claude');
   }
 
-  document.querySelectorAll('#sdk-tabs .tab-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('#sdk-tabs .tab-btn').forEach((b) => b.classList.toggle('active', b === btn));
-      renderSdk(btn.dataset.sdk);
-    });
-  });
-  renderSdk('python');
-
-  /* 4. Privacy & Tenant Isolation Inspector */
-  const privacySamples = {
-    harness: {
-      local: `{
+  /* ================================================================
+     4. DOCS / PRIVACY: Local vs Collector Payload Inspector
+     ================================================================ */
+  const privacyLocalEl = $('#privacy-local-json');
+  if (privacyLocalEl) {
+    const privacySamples = {
+      harness: {
+        local: `{
   "user_prompt": "Fix the race condition in collector/auth.py lines 40-72...",
   "assistant_response": "I inspected auth.py and updated the lock...",
   "tool_command": "pytest test/tenant_isolation_checks.py -k session",
-  "raw_file_paths": ["/Users/alice/workspace/repo/secret_env.json"],
-  "api_keys": ["GAUGE_INGEST_KEY redacted before child spawn"]
+  "raw_file_paths": ["/workspace/repo/secret_env.json"],
+  "api_keys": ["GAUGE_INGEST_KEY stripped before child spawn"]
 }`,
-      collector: `{
+        collector: `{
   "tenant": "<resolved server-side from SHA-256 ingest key>",
   "harness": "claude-code",
   "project": "documents",
@@ -484,15 +496,15 @@ python3 ~/.gemini/config/plugins/gauge/scripts/gauge_plugin.py bind \\
   "operation_codes": ["file-edit", "test-run"],
   "prompt_logging": false
 }`
-    },
-    agent: {
-      local: `{
+      },
+      agent: {
+        local: `{
   "document_pdf_bytes": "<customer invoice PDF text & PII>",
   "system_prompt": "Extract vendor, tax_id, and line_items strictly as JSON...",
   "model_completion": "{ \\"vendor\\": \\"Northwind Traders\\", \\"total\\": 4820.00 }",
   "provider_credentials": "sk-live-*** (never leaves application host)"
 }`,
-      collector: `{
+        collector: `{
   "tenant": "<resolved server-side from SHA-256 ingest key>",
   "project": "documents",
   "environment": "production",
@@ -505,63 +517,193 @@ python3 ~/.gemini/config/plugins/gauge/scripts/gauge_plugin.py bind \\
   "outcome": "success",
   "latency_ms": 980
 }`
+      }
+    };
+
+    function renderPrivacy(kind) {
+      const p = privacySamples[kind];
+      if (!p) return;
+      privacyLocalEl.textContent = p.local;
+      $('#privacy-collector-json').textContent = p.collector;
     }
-  };
 
-  function renderPrivacy(kind) {
-    const p = privacySamples[kind];
-    if (!p) return;
-    $('#privacy-local-json').textContent = p.local;
-    $('#privacy-collector-json').textContent = p.collector;
-  }
-
-  document.querySelectorAll('#privacy-pills .pill-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('#privacy-pills .pill-btn').forEach((b) => b.classList.toggle('active', b === btn));
-      renderPrivacy(btn.dataset.privacy);
+    $$('#privacy-pills .filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        $$('#privacy-pills .filter-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        renderPrivacy(btn.dataset.privacy);
+      });
     });
-  });
-  renderPrivacy('harness');
-
-  /* 5. Copy Helpers & Pilot Intake Modal */
-  async function copyText(text, label) {
-    try {
-      await navigator.clipboard.writeText(text);
-      notify(`${label} copied to clipboard.`);
-    } catch {
-      notify('Clipboard unavailable — select and copy text manually.');
-    }
+    renderPrivacy('harness');
   }
 
-  $('#copy-sdk-btn')?.addEventListener('click', () => {
-    copyText($('#sdk-code-content').textContent, 'Integration snippet');
-  });
+  /* ================================================================
+     5. QUICKSTART: Deployment Mode & First Surface Switchers
+     ================================================================ */
+  const deployTabs = $$('#deploy-mode-tabs .tab-btn');
+  if (deployTabs.length > 0) {
+    const deployModes = {
+      compose: {
+        label: 'deploy/prepare.py + deploy/compose.yml (PostgreSQL 17 + Caddy TLS)',
+        note: 'Requires Docker Compose v2 + Python 3.11+. Writes ingest, read, and manage keys mode 0600 outside the repo.',
+        code: `export GAUGE_PILOT_CONFIG_DIR="$PWD/.gauge-pilot"
+python3 deploy/prepare.py "$GAUGE_PILOT_CONFIG_DIR" --tenant pilot
+docker compose -f deploy/compose.yml up --build --detach --wait
+docker compose -f deploy/compose.yml exec -T collector python -m collector doctor
 
-  $('#copy-pilot-btn')?.addEventListener('click', () => {
-    copyText($('#pilot-commands').textContent, 'Pilot commands');
-  });
+# Export Caddy local CA & verify health
+docker compose -f deploy/compose.yml cp \\
+  proxy:/data/caddy/pki/authorities/local/root.crt "$GAUGE_PILOT_CONFIG_DIR/localhost-ca.crt"
+curl --cacert "$GAUGE_PILOT_CONFIG_DIR/localhost-ca.crt" https://localhost:9443/readyz
+# Sign in at https://localhost:9443 with the read or manage key in tokens.json`
+      },
+      native: {
+        label: 'Local Python 3.13 + PostgreSQL binary setup (Loopback HTTP mode)',
+        note: 'Ideal for SDK development and running PostgreSQL-backed integration tests locally.',
+        code: `uv venv .venv && uv pip sync --require-hashes collector/requirements.txt
+. .venv/bin/activate
 
-  const dialog = $('#intake-dialog');
-  ['#open-intake-btn', '#open-intake-btn-2'].forEach((sel) => {
-    $(sel)?.addEventListener('click', () => dialog?.showModal());
-  });
+export GAUGE_DATABASE_URL="postgresql://gauge@localhost/gauge"
+python -m collector migrate
+python -m collector keygen my-workspace ingest
+python -m collector keygen my-workspace read
+python -m collector keygen my-workspace manage
 
-  $('#intake-form')?.addEventListener('submit', async (ev) => {
-    ev.preventDefault();
-    const form = new FormData(ev.currentTarget);
-    const brief = [
-      'GAUGE DESIGN PARTNER PILOT BRIEF (2-WEEK EVALUATION)',
-      `Team: ${form.get('company')}`,
-      `Primary Surface: ${form.get('surface')}`,
-      `Stack & Scale: ${form.get('stack')}`,
-      `Target Outcome: ${form.get('goal') || 'Baseline AI unit economics & metadata-only harness attribution'}`,
-      'Privacy Posture: prompt_logging=false, self-hosted PostgreSQL + Caddy Docker Compose kit'
-    ].join('\n');
-    const pre = $('#generated-brief');
-    if (pre) {
-      pre.textContent = brief;
-      pre.style.display = 'block';
+export GAUGE_KEYS_FILE=/absolute/path/to/keys.json
+export GAUGE_SESSION_SECRET="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
+export GAUGE_PUBLIC_ORIGIN="http://127.0.0.1:9000"
+export GAUGE_LOCAL_HTTP=1
+python -m collector doctor && python -m collector serve`
+      }
+    };
+
+    function renderDeploy(id) {
+      const m = deployModes[id];
+      if (!m) return;
+      $('#deploy-code-content').textContent = m.code;
+      $('#deploy-meta-label').textContent = m.label;
+      $('#deploy-meta-note').textContent = m.note;
     }
-    await copyText(brief, 'Pilot brief');
-  });
+
+    deployTabs.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        deployTabs.forEach((b) => b.classList.toggle('active', b === btn));
+        renderDeploy(btn.dataset.deploy);
+      });
+    });
+    renderDeploy('compose');
+  }
+
+  /* ================================================================
+     6. GUIDES: Dec 4 Field Experiment Interactive Explorer
+     ================================================================ */
+  const expTabs = $$('#exp-tabs .tab-btn');
+  if (expTabs.length > 0) {
+    const expData = {
+      exp1: {
+        title: 'Experiment 1 · Prompt-Prefix Ordering (gauge-exp-prefix)',
+        provenance: 'n = 8 paired runs · deepseek/deepseek-v4.1-flash-1017',
+        m1Label: 'Unit Cost / Success',
+        m1Val: '-46.00%',
+        m1Sub: '$0.0000699 -> $0.0000378',
+        m2Label: 'Cache Hit Share',
+        m2Val: '82.73%',
+        m2Sub: '94.6% steady-state (calls 2–8)',
+        m3Label: 'Replay Gate',
+        m3Val: '8 / 8 exact',
+        m3Sub: 'gates_pass: true (0.00 pp drop)',
+        rows: [
+          ['Baseline (volatile-prefix-v1)', '11,944 input (0% cached), 259 output · p95 1,145 ms · $0.000559484'],
+          ['Candidate (stable-prefix-v1)', '11,914 input (9,856 cached), 259 output · p95 1,194 ms · $0.000302148'],
+          ['OpenRouter Receipt Divergence', '$0.000000000000 across all 16 receipts']
+        ],
+        note: 'Placing volatile request_id and timestamp metadata above the ~1,450-token classification rubric prevented DeepSeek KV cache reuse (>= 1,024 tokens). Reordering unlocked 94.6% steady-state cache reads.'
+      },
+      exp2: {
+        title: 'Experiment 2 · Output-Schema Tightening (gauge-exp-output)',
+        provenance: 'n = 8 paired runs · Warm Prefix Cache',
+        m1Label: 'Unit Cost / Success',
+        m1Val: '-80.30%',
+        m1Sub: '$0.0001538 -> $0.0000303',
+        m2Label: 'Output Tokens',
+        m2Val: '-89.7%',
+        m2Sub: '2,177 -> 224 total output tokens',
+        m3Label: 'p95 Latency',
+        m3Val: '-52.3%',
+        m3Sub: '2,565 -> 1,224 ms (8/8 exact)',
+        rows: [
+          ['Baseline (verbose-json-v1)', '11,986 input (92.91% cached), 2,177 output · $0.001230460'],
+          ['Candidate (compact-json-v1)', '11,666 input (95.46% cached), 224 output · $0.000242440'],
+          ['Pricing Asymmetry Exploited', '$0.500/1M output vs $0.010/1M cache read (50x ratio)']
+        ],
+        note: 'Under asymmetric OpenRouter Wafer US pricing (50x output vs cached read), stripping unused prose JSON fields delivered an 80.30% unit cost drop and cut p95 latency in half without accuracy loss.'
+      },
+      exp3: {
+        title: 'Experiment 3 · Multi-Harness Self-Telemetry',
+        provenance: '376 live PostgreSQL calls · prompt_logging=False',
+        m1Label: 'Total Cached Reads',
+        m1Val: '89.8%',
+        m1Sub: '100% complete token buckets',
+        m2Label: 'Captured Harness Events',
+        m2Val: '376 calls',
+        m2Sub: '264 Antigravity · 98 Claude · 14 Codex',
+        m3Label: 'Prompt Text Persisted',
+        m3Val: '0 bytes',
+        m3Sub: 'Metadata & op codes only',
+        rows: [
+          ['Antigravity (264 calls)', '6,694,143 uncached · 60,009,222 cache reads (90.0%) · 348,884 output'],
+          ['Claude Code (98 calls)', '109,762 uncached · 148,576 cache reads (57.5%) · $0.023712528 matched'],
+          ['Codex CLI (14 calls)', '69,679 uncached · 257,152 cache reads (78.7%) · 745 output']
+        ],
+        note: 'All three engineering harnesses report into one tenant-scoped ledger while workspace bindings and session labels remain strictly metadata-only.'
+      }
+    };
+
+    function renderExp(id) {
+      const e = expData[id];
+      const out = $('#exp-output');
+      if (!e || !out) return;
+      out.innerHTML = `
+        <div class="wb-head">
+          <div>
+            <div class="wb-title">${e.title}</div>
+            <div class="wb-sub">${e.provenance}</div>
+          </div>
+          <span class="status-tag good"><span class="status-dot"></span>Private Pilot Verified</span>
+        </div>
+        <div class="wb-metrics">
+          <div class="wb-metric"><small>${e.m1Label}</small><strong>${e.m1Val}</strong><span class="good">${e.m1Sub}</span></div>
+          <div class="wb-metric"><small>${e.m2Label}</small><strong>${e.m2Val}</strong><span class="good">${e.m2Sub}</span></div>
+          <div class="wb-metric"><small>${e.m3Label}</small><strong>${e.m3Val}</strong><span class="good">${e.m3Sub}</span></div>
+        </div>
+        <div class="wb-rows">
+          ${e.rows.map(([k, v]) => `<div class="wb-row"><span class="wb-row-k">${k}</span><span class="wb-row-v">${v}</span></div>`).join('')}
+        </div>
+        <div class="wb-note">${e.note}</div>
+      `;
+    }
+
+    expTabs.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        expTabs.forEach((b) => b.classList.toggle('active', b === btn));
+        renderExp(btn.dataset.exp);
+      });
+    });
+    renderExp('exp1');
+  }
+
+  /* ================================================================
+     7. DOCS / API: Endpoint Category Filter
+     ================================================================ */
+  const apiFilterBtns = $$('#api-filter-pills .filter-btn');
+  if (apiFilterBtns.length > 0) {
+    apiFilterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const cat = btn.dataset.apiCat;
+        apiFilterBtns.forEach((b) => b.classList.toggle('active', b === btn));
+        $$('#api-endpoint-rows tr').forEach((row) => {
+          row.style.display = (cat === 'all' || row.dataset.cat === cat) ? '' : 'none';
+        });
+      });
+    });
+  }
 })();

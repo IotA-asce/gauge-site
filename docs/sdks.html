@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en" data-base="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta name="description" content="Gauge polyglot SDKs across 8 runtimes and Telemetry Batch v1 contract specification.">
+<title>SDKs &amp; Contract v1 · Gauge Docs</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<script>
+(() => {
+  try {
+    const p = new URLSearchParams(window.location.search).get('theme');
+    const s = (p === 'light' || p === 'dark') ? p : (localStorage.getItem('gauge-site-theme') || 'dark');
+    document.documentElement.dataset.theme = (s === 'light') ? 'light' : 'dark';
+  } catch { document.documentElement.dataset.theme = 'dark'; }
+})();
+</script>
+<link rel="stylesheet" href="../styles.css">
+<script src="../search-index.js" defer></script>
+<script src="../shell.js" defer></script>
+<script src="../app.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<header class="site-header">
+  <div class="container container-wide nav-inner">
+    <a class="brand" href="../index.html">
+      <span class="mark" aria-hidden="true"><i></i></span>
+      <span>Gauge</span>
+      <span class="brand-tag">Docs</span>
+    </a>
+
+    <nav class="nav-links" aria-label="Primary">
+      <a href="../index.html">Overview</a>
+      <a href="../quickstart.html">Quickstart</a>
+      <a class="active" href="./index.html">Docs</a>
+      <a href="../guides.html">Guides</a>
+      <a href="../demo.html">Demo</a>
+    </nav>
+
+    <div class="nav-actions">
+      <button class="search-trigger" type="button" id="open-search-btn" aria-label="Search documentation">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span>Search</span>
+        <span class="kbd">⌘K</span>
+      </button>
+      <button class="icon-btn" type="button" id="theme-toggle" aria-label="Switch to light theme" aria-pressed="false"></button>
+      <a class="btn primary sm nav-demo-cta" href="../demo.html">Interactive Demo</a>
+      <button class="icon-btn mobile-menu-btn" type="button" id="mobile-nav-btn" aria-label="Toggle navigation menu" aria-expanded="false">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="mobile-drawer" id="mobile-drawer" aria-label="Mobile navigation">
+    <a href="../index.html">Overview</a>
+    <a href="../quickstart.html">Quickstart</a>
+    <a href="./index.html">Docs</a>
+    <a href="../guides.html">Guides</a>
+    <a href="../demo.html">Interactive Demo</a>
+  </nav>
+</header>
+
+<div class="docs-mobile-bar">
+  <span class="mono" style="color:var(--muted);">Docs / SDKs &amp; Contract</span>
+  <button class="btn sm" type="button" id="docs-sidebar-btn" aria-expanded="false">Navigation</button>
+</div>
+
+<div class="container container-wide docs-shell">
+  <aside class="docs-sidebar" aria-label="Documentation navigation">
+    <div class="sidebar-group">
+      <button class="sidebar-group-btn" type="button" aria-expanded="true">
+        <span>Foundations</span>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <ul class="sidebar-group-list">
+        <li><a class="sidebar-link" href="./index.html">Architecture &amp; ADRs</a></li>
+        <li><a class="sidebar-link" href="../quickstart.html">5-Min Quickstart</a></li>
+        <li><a class="sidebar-link" href="../guides.html#case-study">Field Case Study (-80.3%)</a></li>
+      </ul>
+    </div>
+
+    <div class="sidebar-group">
+      <button class="sidebar-group-btn" type="button" aria-expanded="true">
+        <span>Instrumentation</span>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <ul class="sidebar-group-list">
+        <li><a class="sidebar-link active" href="./sdks.html">Polyglot SDKs (8 Runtimes)</a></li>
+        <li><a class="sidebar-link" href="./sdks.html#contract">Telemetry Contract v1</a></li>
+        <li><a class="sidebar-link" href="./harnesses.html">Employee Harnesses</a></li>
+        <li><a class="sidebar-link" href="./harnesses.html#shadow-evaluation">Shadow Activity Evaluation</a></li>
+      </ul>
+    </div>
+
+    <div class="sidebar-group">
+      <button class="sidebar-group-btn" type="button" aria-expanded="true">
+        <span>Security &amp; Operations</span>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <ul class="sidebar-group-list">
+        <li><a class="sidebar-link" href="./privacy.html">Privacy &amp; Tenant Isolation</a></li>
+        <li><a class="sidebar-link" href="./api.html">Collector CLI &amp; REST API</a></li>
+        <li><a class="sidebar-link" href="./api.html#billing">Billing Reconciliation &amp; Alerts</a></li>
+        <li><a class="sidebar-link" href="./api.html#budgets">Monthly Budgets &amp; Deploy</a></li>
+      </ul>
+    </div>
+  </aside>
+
+  <main id="main" class="docs-main" tabindex="-1">
+    <div class="eyebrow">Documentation · Instrumentation</div>
+    <h1>Polyglot SDKs &amp; Telemetry Contract v1</h1>
+    <p class="docs-lead">
+      Every SDK emits identical metadata-only JSON batches to <code>POST /v1/telemetry</code>, deduplicates safely across retried acknowledgements, and is tested end-to-end against PostgreSQL 17 in automated CI.
+    </p>
+
+    <h2 id="sdk-switcher">Interactive Language Reference (8 Runtimes)</h2>
+    <p>Select a runtime below to inspect minimal middleware and manual execution instrumentation using explicit <code>GAUGE_INGEST_KEY</code> authentication.</p>
+
+    <div class="code-frame">
+      <div class="code-bar">
+        <div class="tab-strip" id="sdk-tabs" role="tablist" aria-label="SDK runtime selector">
+          <button class="tab-btn active" role="tab" data-sdk="python">Python</button>
+          <button class="tab-btn" role="tab" data-sdk="node">Node.js / TS</button>
+          <button class="tab-btn" role="tab" data-sdk="go">Go</button>
+          <button class="tab-btn" role="tab" data-sdk="dotnet">.NET 10</button>
+          <button class="tab-btn" role="tab" data-sdk="jvm">Java / Kotlin</button>
+          <button class="tab-btn" role="tab" data-sdk="ruby">Ruby</button>
+          <button class="tab-btn" role="tab" data-sdk="php">PHP</button>
+          <button class="tab-btn" role="tab" data-sdk="rust">Rust</button>
+        </div>
+        <button class="copy-btn" type="button" data-copy-target="sdk-code-content" data-copy-label="SDK snippet">Copy</button>
+      </div>
+      <pre><code id="sdk-code-content"></code></pre>
+      <div class="code-foot">
+        <span id="sdk-meta-framework"></span>
+        <span class="mono" id="sdk-meta-path"></span>
+      </div>
+    </div>
+
+    <h2 id="frameworks">Supported Runtimes &amp; Frameworks</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Runtime</th>
+            <th>Verified Frameworks</th>
+            <th>Credential Option</th>
+            <th>Repository Doc</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Python</strong></td><td>FastAPI, Starlette ASGI, Flask WSGI, Django 5.2, SQLite spool</td><td><code>api_key=...</code></td><td><code>sdks/python/README.md</code></td></tr>
+          <tr><td><strong>JS / TypeScript</strong></td><td>Express 4/5, Fastify 5 (ESM + CJS + `.d.ts`)</td><td><code>apiKey</code></td><td><code>sdks/javascript/README.md</code></td></tr>
+          <tr><td><strong>Go 1.25+</strong></td><td><code>net/http</code>, chi v5 middleware</td><td><code>APIKey</code></td><td><code>sdks/go/README.md</code></td></tr>
+          <tr><td><strong>.NET 10</strong></td><td>ASP.NET Core middleware &amp; minimal APIs</td><td><code>ApiKey</code></td><td><code>sdks/dotnet/README.md</code></td></tr>
+          <tr><td><strong>Java / Kotlin</strong></td><td>Spring Boot MVC (Jakarta Servlet 6+, JDK 17+)</td><td><code>apiKey</code></td><td><code>sdks/jvm/README.md</code></td></tr>
+          <tr><td><strong>Ruby 3.1+</strong></td><td>Rack 3 middleware &amp; standalone execution client</td><td><code>api_key</code></td><td><code>sdks/ruby/README.md</code></td></tr>
+          <tr><td><strong>PHP 8.3+</strong></td><td>PSR-15 middleware (verified on Slim 4)</td><td><code>apiKey</code></td><td><code>sdks/php/README.md</code></td></tr>
+          <tr><td><strong>Rust 1.87+</strong></td><td>Axum 0.8 Tower layer + bounded async queue</td><td><code>.with_api_key(...)</code></td><td><code>sdks/rust/README.md</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="contract">Telemetry Batch v1 Contract</h2>
+    <p>Each SDK constructs a schema-validated JSON <code>POST</code> (<code>contracts/telemetry-v1.schema.json</code>). Strict unknown-field rejection prevents accidental prompt leakage at serialization time.</p>
+
+    <h3 id="token-buckets">Token Bucket Accounting (0 vs. null)</h3>
+    <p>Token counts are nonnegative integers where <code>0</code> means a verified zero count and <code>null</code> preserves an unknown field rather than fabricating zero:</p>
+    <ul>
+      <li><code>fresh_input</code> — uncached prompt tokens sent to the provider.</li>
+      <li><code>cached_read</code> — discounted tokens served from prompt KV cache.</li>
+      <li><code>cache_write</code> — tokens charged for cache creation (when billed separately).</li>
+      <li><code>output</code> — generated completion tokens.</li>
+    </ul>
+    <p>Known input buckets can never exceed inclusive total tokens; when all three input buckets are known, their sum must equal the inclusive total if supplied.</p>
+
+    <h3 id="outcomes">Correlation, Measurements &amp; Outcomes</h3>
+    <ul>
+      <li><strong>Execution Correlation:</strong> Every <code>execution_id</code> groups model calls, named instruments (<code>counter</code>, <code>gauge</code>, <code>histogram</code>), and optional W3C <code>trace_id</code> / <code>span_id</code> plus agent attribution.</li>
+      <li><strong>HTTP vs. Task Outcome:</strong> Automatic HTTP middleware records responses <code>&lt; 400</code> as <code>success</code>, <code>400–599</code> as <code>error</code>, and prematurely closed responses as <code>unknown</code>. Manual workflows override task success independently of HTTP status.</li>
+      <li><strong>Idempotency &amp; Queue Delivery:</strong> Each flush sends at most <code>100</code> events or <code>256 KiB</code> and never follows redirects. Lost acknowledgements preserve identical event IDs for safe server-side deduplication (<code>409</code> flags conflicting payloads on an existing ID; <code>422</code> flags schema failures).</li>
+    </ul>
+
+    <div class="docs-pager">
+      <a class="pager-link" href="./index.html">
+        <small>← Previous</small>
+        <span>Architecture &amp; ADRs</span>
+      </a>
+      <a class="pager-link next" href="./harnesses.html">
+        <small>Next →</small>
+        <span>Employee Harnesses</span>
+      </a>
+    </div>
+  </main>
+
+  <aside class="docs-toc" aria-label="On this page">
+    <div class="docs-toc-title">On this page</div>
+    <ul class="docs-toc-list" id="docs-toc-list"></ul>
+  </aside>
+</div>
+
+<footer class="site-footer">
+  <div class="container container-wide footer-inner">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span class="mark" aria-hidden="true"><i></i></span>
+      <span><strong style="color:var(--ink);">Gauge Docs</strong> · Polyglot SDKs &amp; Contract.</span>
+    </div>
+    <div class="footer-links">
+      <a href="../index.html">Overview</a>
+      <a href="../quickstart.html">Quickstart</a>
+      <a href="./harnesses.html">Harnesses</a>
+      <a href="./privacy.html">Privacy</a>
+      <a href="../demo.html">Demo</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

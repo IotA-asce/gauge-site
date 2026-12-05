@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en" data-base="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta name="description" content="Gauge employee coding harness attribution across Claude Code, Codex CLI, and Antigravity with zero prompt logging and shadow Laya evaluation.">
+<title>Employee Harnesses · Gauge Docs</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<script>
+(() => {
+  try {
+    const p = new URLSearchParams(window.location.search).get('theme');
+    const s = (p === 'light' || p === 'dark') ? p : (localStorage.getItem('gauge-site-theme') || 'dark');
+    document.documentElement.dataset.theme = (s === 'light') ? 'light' : 'dark';
+  } catch { document.documentElement.dataset.theme = 'dark'; }
+})();
+</script>
+<link rel="stylesheet" href="../styles.css">
+<script src="../search-index.js" defer></script>
+<script src="../shell.js" defer></script>
+<script src="../app.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<header class="site-header">
+  <div class="container container-wide nav-inner">
+    <a class="brand" href="../index.html">
+      <span class="mark" aria-hidden="true"><i></i></span>
+      <span>Gauge</span>
+      <span class="brand-tag">Docs</span>
+    </a>
+
+    <nav class="nav-links" aria-label="Primary">
+      <a href="../index.html">Overview</a>
+      <a href="../quickstart.html">Quickstart</a>
+      <a class="active" href="./index.html">Docs</a>
+      <a href="../guides.html">Guides</a>
+      <a href="../demo.html">Demo</a>
+    </nav>
+
+    <div class="nav-actions">
+      <button class="search-trigger" type="button" id="open-search-btn" aria-label="Search documentation">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span>Search</span>
+        <span class="kbd">⌘K</span>
+      </button>
+      <button class="icon-btn" type="button" id="theme-toggle" aria-label="Switch to light theme" aria-pressed="false"></button>
+      <a class="btn primary sm nav-demo-cta" href="../demo.html">Interactive Demo</a>
+      <button class="icon-btn mobile-menu-btn" type="button" id="mobile-nav-btn" aria-label="Toggle navigation menu" aria-expanded="false">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="mobile-drawer" id="mobile-drawer" aria-label="Mobile navigation">
+    <a href="../index.html">Overview</a>
+    <a href="../quickstart.html">Quickstart</a>
+    <a href="./index.html">Docs</a>
+    <a href="../guides.html">Guides</a>
+    <a href="../demo.html">Interactive Demo</a>
+  </nav>
+</header>
+
+<div class="docs-mobile-bar">
+  <span class="mono" style="color:var(--muted);">Docs / Employee Harnesses</span>
+  <button class="btn sm" type="button" id="docs-sidebar-btn" aria-expanded="false">Navigation</button>
+</div>
+
+<div class="container container-wide docs-shell">
+  <aside class="docs-sidebar" aria-label="Documentation navigation">
+    <div class="sidebar-group">
+      <button class="sidebar-group-btn" type="button" aria-expanded="true">
+        <span>Foundations</span>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <ul class="sidebar-group-list">
+        <li><a class="sidebar-link" href="./index.html">Architecture &amp; ADRs</a></li>
+        <li><a class="sidebar-link" href="../quickstart.html">5-Min Quickstart</a></li>
+        <li><a class="sidebar-link" href="../guides.html#case-study">Field Case Study (-80.3%)</a></li>
+      </ul>
+    </div>
+
+    <div class="sidebar-group">
+      <button class="sidebar-group-btn" type="button" aria-expanded="true">
+        <span>Instrumentation</span>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <ul class="sidebar-group-list">
+        <li><a class="sidebar-link" href="./sdks.html">Polyglot SDKs (8 Runtimes)</a></li>
+        <li><a class="sidebar-link" href="./sdks.html#contract">Telemetry Contract v1</a></li>
+        <li><a class="sidebar-link active" href="./harnesses.html">Employee Harnesses</a></li>
+        <li><a class="sidebar-link" href="./harnesses.html#shadow-evaluation">Shadow Activity Evaluation</a></li>
+      </ul>
+    </div>
+
+    <div class="sidebar-group">
+      <button class="sidebar-group-btn" type="button" aria-expanded="true">
+        <span>Security &amp; Operations</span>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <ul class="sidebar-group-list">
+        <li><a class="sidebar-link" href="./privacy.html">Privacy &amp; Tenant Isolation</a></li>
+        <li><a class="sidebar-link" href="./api.html">Collector CLI &amp; REST API</a></li>
+        <li><a class="sidebar-link" href="./api.html#billing">Billing Reconciliation &amp; Alerts</a></li>
+        <li><a class="sidebar-link" href="./api.html#budgets">Monthly Budgets &amp; Deploy</a></li>
+      </ul>
+    </div>
+  </aside>
+
+  <main id="main" class="docs-main" tabindex="-1">
+    <div class="eyebrow">Documentation · Harnesses</div>
+    <h1>Employee Coding Harnesses</h1>
+    <p class="docs-lead">
+      Attribute internal AI engineering spend across projects, explicit Business-As-Usual (<code>__bau</code>), and activity categories without collecting user prompts, code diffs, file paths, or command arguments.
+    </p>
+
+    <h2 id="adapters">Setup by Harness</h2>
+    <div class="code-frame">
+      <div class="code-bar">
+        <div class="tab-strip" id="harness-adapter-tabs" role="tablist" aria-label="Harness adapter selector">
+          <button class="tab-btn active" role="tab" data-adapter="claude">Claude Code</button>
+          <button class="tab-btn" role="tab" data-adapter="codex">Codex CLI</button>
+          <button class="tab-btn" role="tab" data-adapter="antigravity">Antigravity Plugin</button>
+        </div>
+        <button class="copy-btn" type="button" data-copy-target="harness-code-content" data-copy-label="Harness snippet">Copy</button>
+      </div>
+      <pre><code id="harness-code-content"></code></pre>
+      <div class="code-foot">
+        <span id="harness-meta-desc"></span>
+        <span class="mono" id="harness-meta-path"></span>
+      </div>
+    </div>
+
+    <h2 id="capture-guarantees">How Each Capture Boundary Enforces Privacy</h2>
+    <ul>
+      <li><strong>Claude Code:</strong> Routes OTLP HTTP/JSON to an authenticated ephemeral loopback receiver, keeps prompt/response logging off, strips <code>GAUGE_INGEST_KEY</code> from Claude's environment, and locally reduces PostToolUse events to allowlisted operation codes (<code>file-edit</code>, <code>test-run</code>, <code>search</code>).</li>
+      <li><strong>Codex CLI:</strong> Injects <code>-c otel.log_user_prompt=false</code>, rejects caller <code>-c otel.*</code> overrides, normalizes <code>codex.sse_event</code> (<code>response.completed</code>) while skipping websocket warmups, and reduces successful <code>codex.tool_result</code> events locally.</li>
+      <li><strong>Antigravity:</strong> Native plugin installs once via <code>install.sh</code>, persists credentials in macOS Keychain (or <code>0600</code> file), splits multi-agent turns cleanly across midnight UTC, and uses <code>fcntl.flock</code> + post-I/O acknowledgement state for zero duplicates.</li>
+    </ul>
+
+    <h2 id="shadow-evaluation">Shadow Activity Evaluation &amp; Laya Scorecard</h2>
+    <p>Explicit user/workspace project and activity labels always stay authoritative. Alongside them, Gauge evaluates two shadow classifiers purely on allowlisted operation codes (zero prompt, path, command arg, or token inputs):</p>
+    <ol>
+      <li><strong>Simple Rules:</strong> Deterministic mapping over allowlisted tool &amp; command operation codes (abstains cleanly on ambiguous evidence).</li>
+      <li><strong>Self-Hosted INT4 Laya:</strong> Runs locally via pinned SHA-256 verified ONNX Runtime (<code>harnesses.shadow_worker</code>) — no inference endpoint leaves your infrastructure.</li>
+    </ol>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Method (Nov 29, 2026 Pilot Sample)</th>
+            <th class="num">Accuracy</th>
+            <th class="num">Wrong Tokens</th>
+            <th class="num">Wrong Spend (USD)</th>
+            <th class="num">Abstained Spend</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Simple Rules Classifier</strong></td>
+            <td class="num">33 / 36 (91.7%)</td>
+            <td class="num">0</td>
+            <td class="num">$0</td>
+            <td class="num">$0.001938042</td>
+          </tr>
+          <tr>
+            <td><strong>Local Laya (INT4 ONNX)</strong></td>
+            <td class="num">21 / 36 (58.3%)</td>
+            <td class="num">87,640</td>
+            <td class="num">$0.008546784</td>
+            <td class="num">$0</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:13px;">Provenance per ADR 0001: measured on the fixed Nov 29, 2026 scripted workflow sample covering <strong>36 labeled turns</strong> and <strong>83 matched OpenRouter receipts</strong> totaling <code>$0.023712528</code>. All prompt telemetry markers were redacted.</p>
+
+    <h2 id="turn-receipts">Attaching OpenRouter Turn Receipts</h2>
+    <p>For teams running API-billed turns rather than fixed subscriptions, import verified per-generation charges with complete turn matching:</p>
+    <div class="code-frame">
+      <div class="code-bar">
+        <span class="mono">harnesses.import_turn_receipts</span>
+        <button class="copy-btn" type="button" data-copy-label="Receipt import CLI">Copy</button>
+      </div>
+      <pre><code>python3 -m harnesses.import_turn_receipts --tenant my-workspace verified-turns.json</code></pre>
+    </div>
+    <p>Gauge verifies that receipt counts match every captured request in the turn and withholds actual turn USD totals whenever coverage is incomplete.</p>
+
+    <div class="docs-pager">
+      <a class="pager-link" href="./sdks.html">
+        <small>← Previous</small>
+        <span>Polyglot SDKs &amp; Contract</span>
+      </a>
+      <a class="pager-link next" href="./privacy.html">
+        <small>Next →</small>
+        <span>Privacy &amp; Tenant Isolation</span>
+      </a>
+    </div>
+  </main>
+
+  <aside class="docs-toc" aria-label="On this page">
+    <div class="docs-toc-title">On this page</div>
+    <ul class="docs-toc-list" id="docs-toc-list"></ul>
+  </aside>
+</div>
+
+<footer class="site-footer">
+  <div class="container container-wide footer-inner">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span class="mark" aria-hidden="true"><i></i></span>
+      <span><strong style="color:var(--ink);">Gauge Docs</strong> · Employee Harnesses.</span>
+    </div>
+    <div class="footer-links">
+      <a href="../index.html">Overview</a>
+      <a href="./sdks.html">SDKs</a>
+      <a href="./privacy.html">Privacy</a>
+      <a href="./api.html">API</a>
+      <a href="../demo.html">Demo</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en" data-base="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta name="description" content="Gauge ADR 0002 structural privacy guarantees: zero prompt logging, fail-closed OTLP boundary, credential-scoped tenants, and separated role keys.">
+<title>Privacy &amp; Tenant Isolation · Gauge Docs</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<script>
+(() => {
+  try {
+    const p = new URLSearchParams(window.location.search).get('theme');
+    const s = (p === 'light' || p === 'dark') ? p : (localStorage.getItem('gauge-site-theme') || 'dark');
+    document.documentElement.dataset.theme = (s === 'light') ? 'light' : 'dark';
+  } catch { document.documentElement.dataset.theme = 'dark'; }
+})();
+</script>
+<link rel="stylesheet" href="../styles.css">
+<script src="../search-index.js" defer></script>
+<script src="../shell.js" defer></script>
+<script src="../app.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<header class="site-header">
+  <div class="container container-wide nav-inner">
+    <a class="brand" href="../index.html">
+      <span class="mark" aria-hidden="true"><i></i></span>
+      <span>Gauge</span>
+      <span class="brand-tag">Docs</span>
+    </a>
+
+    <nav class="nav-links" aria-label="Primary">
+      <a href="../index.html">Overview</a>
+      <a href="../quickstart.html">Quickstart</a>
+      <a class="active" href="./index.html">Docs</a>
+      <a href="../guides.html">Guides</a>
+      <a href="../demo.html">Demo</a>
+    </nav>
+
+    <div class="nav-actions">
+      <button class="search-trigger" type="button" id="open-search-btn" aria-label="Search documentation">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span>Search</span>
+        <span class="kbd">⌘K</span>
+      </button>
+      <button class="icon-btn" type="button" id="theme-toggle" aria-label="Switch to light theme" aria-pressed="false"></button>
+      <a class="btn primary sm nav-demo-cta" href="../demo.html">Interactive Demo</a>
+      <button class="icon-btn mobile-menu-btn" type="button" id="mobile-nav-btn" aria-label="Toggle navigation menu" aria-expanded="false">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="mobile-drawer" id="mobile-drawer" aria-label="Mobile navigation">
+    <a href="../index.html">Overview</a>
+    <a href="../quickstart.html">Quickstart</a>
+    <a href="./index.html">Docs</a>
+    <a href="../guides.html">Guides</a>
+    <a href="../demo.html">Interactive Demo</a>
+  </nav>
+</header>
+
+<div class="docs-mobile-bar">
+  <span class="mono" style="color:var(--muted);">Docs / Privacy &amp; Tenant Isolation</span>
+  <button class="btn sm" type="button" id="docs-sidebar-btn" aria-expanded="false">Navigation</button>
+</div>
+
+<div class="container container-wide docs-shell">
+  <aside class="docs-sidebar" aria-label="Documentation navigation">
+    <div class="sidebar-group">
+      <button class="sidebar-group-btn" type="button" aria-expanded="true">
+        <span>Foundations</span>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <ul class="sidebar-group-list">
+        <li><a class="sidebar-link" href="./index.html">Architecture &amp; ADRs</a></li>
+        <li><a class="sidebar-link" href="../quickstart.html">5-Min Quickstart</a></li>
+        <li><a class="sidebar-link" href="../guides.html#case-study">Field Case Study (-80.3%)</a></li>
+      </ul>
+    </div>
+
+    <div class="sidebar-group">
+      <button class="sidebar-group-btn" type="button" aria-expanded="true">
+        <span>Instrumentation</span>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <ul class="sidebar-group-list">
+        <li><a class="sidebar-link" href="./sdks.html">Polyglot SDKs (8 Runtimes)</a></li>
+        <li><a class="sidebar-link" href="./sdks.html#contract">Telemetry Contract v1</a></li>
+        <li><a class="sidebar-link" href="./harnesses.html">Employee Harnesses</a></li>
+        <li><a class="sidebar-link" href="./harnesses.html#shadow-evaluation">Shadow Activity Evaluation</a></li>
+      </ul>
+    </div>
+
+    <div class="sidebar-group">
+      <button class="sidebar-group-btn" type="button" aria-expanded="true">
+        <span>Security &amp; Operations</span>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <ul class="sidebar-group-list">
+        <li><a class="sidebar-link active" href="./privacy.html">Privacy &amp; Tenant Isolation</a></li>
+        <li><a class="sidebar-link" href="./api.html">Collector CLI &amp; REST API</a></li>
+        <li><a class="sidebar-link" href="./api.html#billing">Billing Reconciliation &amp; Alerts</a></li>
+        <li><a class="sidebar-link" href="./api.html#budgets">Monthly Budgets &amp; Deploy</a></li>
+      </ul>
+    </div>
+  </aside>
+
+  <main id="main" class="docs-main" tabindex="-1">
+    <div class="eyebrow">Documentation · Security (ADR 0002)</div>
+    <h1>Privacy Boundary &amp; Tenant Isolation</h1>
+    <p class="docs-lead">
+      Engineering leaders and compliance reviewers should never have to trade customer confidentiality for cost attribution. Gauge enforces metadata-only capture at the client boundary and derives every query tenant filter from cryptographic credentials server-side.
+    </p>
+
+    <h2 id="wire-inspector">Interactive Wire Boundary Inspector</h2>
+    <p>Toggle between an internal developer harness turn and a deployed customer document pipeline to compare what stays on host versus what reaches Gauge.</p>
+
+    <div class="filter-strip" id="privacy-pills" role="group" aria-label="Select telemetry event sample">
+      <button class="filter-btn active" data-privacy="harness">Coding Harness Turn (Claude / Codex / Antigravity)</button>
+      <button class="filter-btn" data-privacy="agent">Deployed Agent Execution (Document Extraction)</button>
+    </div>
+
+    <div class="privacy-split">
+      <div class="code-frame" style="margin:0;">
+        <div class="code-bar">
+          <span>Stays Local on Host</span>
+          <span class="status-tag bad"><span class="status-dot"></span>Never Transmitted</span>
+        </div>
+        <pre><code id="privacy-local-json"></code></pre>
+      </div>
+
+      <div class="code-frame" style="margin:0;">
+        <div class="code-bar">
+          <span>Accepted by Gauge Collector</span>
+          <span class="status-tag good"><span class="status-dot"></span>Metadata-Only Contract</span>
+        </div>
+        <pre><code id="privacy-collector-json"></code></pre>
+      </div>
+    </div>
+
+    <h2 id="fail-closed">Fail-Closed OTLP Boundary</h2>
+    <p>When a Claude Code or Codex loopback receiver detects any unredacted prompt field or user text marker in an incoming OTLP telemetry batch, it:</p>
+    <ul>
+      <li>Immediately rejects the entire telemetry batch before serialization or network dispatch.</li>
+      <li>Halts further capture for that launcher invocation and surfaces an error without logging or printing the secret payload.</li>
+      <li>Strips <code>GAUGE_INGEST_KEY</code> from the spawned AI tool's child environment so model tools cannot inspect or exfiltrate ingest credentials.</li>
+    </ul>
+
+    <h2 id="tenant-isolation">Credential-Derived Tenant Scoping</h2>
+    <p>Two workspaces may accidentally share identical workflow names (<code>extract</code>), project slugs (<code>documents</code>), or turn IDs. Every read, CSV export, execution lookup, and write filters strictly by the authenticated principal resolved from:</p>
+    <ul>
+      <li><strong>Bearer API Token:</strong> Matched against server-side <code>SHA-256</code> digests inside <code>GAUGE_KEYS_FILE</code> (plaintext keys never reside in the repo or database).</li>
+      <li><strong>Signed HttpOnly Session Cookie:</strong> HMAC-signed dashboard session rotated cleanly when keys change.</li>
+    </ul>
+
+    <h2 id="role-keys">Distinct Role Separation</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Role Key</th>
+            <th>Permitted Surface</th>
+            <th>Prohibited Operations</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>ingest</code></td>
+            <td><code>POST /v1/telemetry</code>, <code>POST /v1/harness/*</code></td>
+            <td>Cannot query dashboards, exports, action state, or other tenants.</td>
+          </tr>
+          <tr>
+            <td><code>read</code></td>
+            <td>Dashboard views, <code>GET /api/v1/*</code>, CSV exports, closed action review</td>
+            <td>Cannot mutate telemetry or create/complete optimization actions.</td>
+          </tr>
+          <tr>
+            <td><code>manage</code></td>
+            <td>All <code>read</code> endpoints plus optimization action lifecycle &amp; KPI refreshes</td>
+            <td>Does not hold database schema DDL or direct host OS access.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="ci-guards">Continuous Privacy &amp; Isolation Assertions</h2>
+    <p>Both suites run on every push to <code>main</code> and pull request in <code>.github/workflows/verify.yml</code> against a live PostgreSQL 17 instance:</p>
+    <div class="code-frame">
+      <div class="code-bar">
+        <span class="mono">test/tenant_isolation_checks.py &amp; test/prompt_privacy_checks.py</span>
+        <button class="copy-btn" type="button" data-copy-label="CI commands">Copy</button>
+      </div>
+      <pre><code>PYTHONPATH=. python test/tenant_isolation_checks.py
+PYTHONPATH=. python test/prompt_privacy_checks.py</code></pre>
+    </div>
+
+    <div class="docs-pager">
+      <a class="pager-link" href="./harnesses.html">
+        <small>← Previous</small>
+        <span>Employee Harnesses</span>
+      </a>
+      <a class="pager-link next" href="./api.html">
+        <small>Next →</small>
+        <span>Collector CLI &amp; REST API</span>
+      </a>
+    </div>
+  </main>
+
+  <aside class="docs-toc" aria-label="On this page">
+    <div class="docs-toc-title">On this page</div>
+    <ul class="docs-toc-list" id="docs-toc-list"></ul>
+  </aside>
+</div>
+
+<footer class="site-footer">
+  <div class="container container-wide footer-inner">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span class="mark" aria-hidden="true"><i></i></span>
+      <span><strong style="color:var(--ink);">Gauge Docs</strong> · Privacy &amp; Tenant Isolation.</span>
+    </div>
+    <div class="footer-links">
+      <a href="../index.html">Overview</a>
+      <a href="./sdks.html">SDKs</a>
+      <a href="./harnesses.html">Harnesses</a>
+      <a href="./api.html">API</a>
+      <a href="../demo.html">Demo</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

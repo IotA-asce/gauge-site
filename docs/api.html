@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en" data-base="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta name="description" content="Gauge collector CLI reference, REST API endpoints, effective-dated rate cards, OpenRouter receipt matching, budgets, and production deployment.">
+<title>Collector CLI &amp; REST API · Gauge Docs</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<script>
+(() => {
+  try {
+    const p = new URLSearchParams(window.location.search).get('theme');
+    const s = (p === 'light' || p === 'dark') ? p : (localStorage.getItem('gauge-site-theme') || 'dark');
+    document.documentElement.dataset.theme = (s === 'light') ? 'light' : 'dark';
+  } catch { document.documentElement.dataset.theme = 'dark'; }
+})();
+</script>
+<link rel="stylesheet" href="../styles.css">
+<script src="../search-index.js" defer></script>
+<script src="../shell.js" defer></script>
+<script src="../app.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<header class="site-header">
+  <div class="container container-wide nav-inner">
+    <a class="brand" href="../index.html">
+      <span class="mark" aria-hidden="true"><i></i></span>
+      <span>Gauge</span>
+      <span class="brand-tag">Docs</span>
+    </a>
+
+    <nav class="nav-links" aria-label="Primary">
+      <a href="../index.html">Overview</a>
+      <a href="../quickstart.html">Quickstart</a>
+      <a class="active" href="./index.html">Docs</a>
+      <a href="../guides.html">Guides</a>
+      <a href="../demo.html">Demo</a>
+    </nav>
+
+    <div class="nav-actions">
+      <button class="search-trigger" type="button" id="open-search-btn" aria-label="Search documentation">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span>Search</span>
+        <span class="kbd">⌘K</span>
+      </button>
+      <button class="icon-btn" type="button" id="theme-toggle" aria-label="Switch to light theme" aria-pressed="false"></button>
+      <a class="btn primary sm nav-demo-cta" href="../demo.html">Interactive Demo</a>
+      <button class="icon-btn mobile-menu-btn" type="button" id="mobile-nav-btn" aria-label="Toggle navigation menu" aria-expanded="false">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="mobile-drawer" id="mobile-drawer" aria-label="Mobile navigation">
+    <a href="../index.html">Overview</a>
+    <a href="../quickstart.html">Quickstart</a>
+    <a href="./index.html">Docs</a>
+    <a href="../guides.html">Guides</a>
+    <a href="../demo.html">Interactive Demo</a>
+  </nav>
+</header>
+
+<div class="docs-mobile-bar">
+  <span class="mono" style="color:var(--muted);">Docs / Collector CLI &amp; API</span>
+  <button class="btn sm" type="button" id="docs-sidebar-btn" aria-expanded="false">Navigation</button>
+</div>
+
+<div class="container container-wide docs-shell">
+  <aside class="docs-sidebar" aria-label="Documentation navigation">
+    <div class="sidebar-group">
+      <button class="sidebar-group-btn" type="button" aria-expanded="true">
+        <span>Foundations</span>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <ul class="sidebar-group-list">
+        <li><a class="sidebar-link" href="./index.html">Architecture &amp; ADRs</a></li>
+        <li><a class="sidebar-link" href="../quickstart.html">5-Min Quickstart</a></li>
+        <li><a class="sidebar-link" href="../guides.html#case-study">Field Case Study (-80.3%)</a></li>
+      </ul>
+    </div>
+
+    <div class="sidebar-group">
+      <button class="sidebar-group-btn" type="button" aria-expanded="true">
+        <span>Instrumentation</span>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <ul class="sidebar-group-list">
+        <li><a class="sidebar-link" href="./sdks.html">Polyglot SDKs (8 Runtimes)</a></li>
+        <li><a class="sidebar-link" href="./sdks.html#contract">Telemetry Contract v1</a></li>
+        <li><a class="sidebar-link" href="./harnesses.html">Employee Harnesses</a></li>
+        <li><a class="sidebar-link" href="./harnesses.html#shadow-evaluation">Shadow Activity Evaluation</a></li>
+      </ul>
+    </div>
+
+    <div class="sidebar-group">
+      <button class="sidebar-group-btn" type="button" aria-expanded="true">
+        <span>Security &amp; Operations</span>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <ul class="sidebar-group-list">
+        <li><a class="sidebar-link" href="./privacy.html">Privacy &amp; Tenant Isolation</a></li>
+        <li><a class="sidebar-link active" href="./api.html">Collector CLI &amp; REST API</a></li>
+        <li><a class="sidebar-link" href="./api.html#billing">Billing Reconciliation &amp; Alerts</a></li>
+        <li><a class="sidebar-link" href="./api.html#budgets">Monthly Budgets &amp; Deploy</a></li>
+      </ul>
+    </div>
+  </aside>
+
+  <main id="main" class="docs-main" tabindex="-1">
+    <div class="eyebrow">Documentation · Collector Operations</div>
+    <h1>Collector CLI &amp; REST API</h1>
+    <p class="docs-lead">
+      Operate PostgreSQL migrations, key generation, effective-dated rate cards, OpenRouter receipt reconciliation, monthly UTC budgets, and tenant-scoped analytics APIs.
+    </p>
+
+    <h2 id="cli">Operator CLI Commands</h2>
+    <div class="code-frame">
+      <div class="code-bar">
+        <span class="mono">python -m collector</span>
+        <button class="copy-btn" type="button" data-copy-label="Collector CLI commands">Copy</button>
+      </div>
+      <pre><code>python -m collector migrate --runtime-role gauge_runtime
+python -m collector keygen my-workspace ingest   # also supports read | manage
+python -m collector doctor                        # verifies config, schema &amp; grants without mutating DB
+python -m collector import-rates rates.json       # up to 5,000 rows or 4 MiB per transaction
+python -m collector replace-budgets budgets.json  # replaces UTC calendar-month policies cleanly
+python -m collector export-usage --tenant pilot --start '2025-01-01T00:00:00Z' --end '2025-02-01T00:00:00Z' --output ledger.csv > receipt.json
+python -m collector.reconcile --ledger ledger.csv --invoice invoice.json --snapshot receipt.json --output report.json</code></pre>
+    </div>
+
+    <h2 id="endpoints">REST API Endpoint Explorer</h2>
+    <p>Filter endpoints by required credential role. Dashboard read APIs span up to 90 UTC days unless noted; CSV export stops safely at 5,000 rows so no incomplete ledger ever slips through silently.</p>
+
+    <div class="filter-strip" id="api-filter-pills" role="group" aria-label="Filter API endpoints">
+      <button class="filter-btn active" data-api-cat="all">All Endpoints</button>
+      <button class="filter-btn" data-api-cat="ingest">Ingest Key</button>
+      <button class="filter-btn" data-api-cat="read">Read Key / Session</button>
+      <button class="filter-btn" data-api-cat="manage">Manage Key</button>
+      <button class="filter-btn" data-api-cat="health">Probes</button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Endpoint</th>
+            <th>Auth Scope</th>
+            <th>Behavior</th>
+          </tr>
+        </thead>
+        <tbody id="api-endpoint-rows">
+          <tr data-cat="ingest"><td><code>POST /v1/telemetry</code></td><td><code>ingest</code></td><td>Batch ingest for deployed agent SDKs (max 100 events / 256 KiB; idempotent retry deduplication).</td></tr>
+          <tr data-cat="ingest"><td><code>POST /v1/harness/*</code></td><td><code>ingest</code></td><td>Redacted harness usage &amp; allowlisted operation batches (Claude Code, Codex, Antigravity).</td></tr>
+          <tr data-cat="read"><td><code>GET /api/v1/summary</code></td><td><code>read</code></td><td>Counts, known spend, price coverage, daily/grouped totals &amp; execution unit economics.</td></tr>
+          <tr data-cat="read"><td><code>GET /api/v1/usage-ledger.csv</code></td><td><code>read</code></td><td>Exact-precision CSV export including unpriced &amp; duplicate rows (max 5,000 rows).</td></tr>
+          <tr data-cat="read"><td><code>GET /api/v1/executions/{id}</code></td><td><code>read</code></td><td>Trace timeline items, 4 token buckets, captured estimates &amp; matched OpenRouter charges.</td></tr>
+          <tr data-cat="read"><td><code>GET /api/v1/openrouter-billing</code></td><td><code>read</code></td><td>366-day UTC receipt coverage, paired estimate vs. actual diff &amp; alert list.</td></tr>
+          <tr data-cat="read"><td><code>GET /api/v1/harness-spend</code></td><td><code>read</code></td><td>Side-by-side harness totals, project/activity breakdown &amp; shadow Laya scorecard.</td></tr>
+          <tr data-cat="read"><td><code>GET /api/v1/diagnostics</code></td><td><code>read</code></td><td>Receipt-time lag p95, missing rate cards, unknown buckets &amp; open executions.</td></tr>
+          <tr data-cat="read"><td><code>GET /api/v1/budgets</code></td><td><code>read</code></td><td>Current UTC month policy utilization &amp; threshold warning flags.</td></tr>
+          <tr data-cat="manage"><td><code>POST /api/v1/optimization-actions</code></td><td><code>manage</code></td><td>Create tracked action (<code>planned</code>) with owner, project, environment &amp; due date.</td></tr>
+          <tr data-cat="manage"><td><code>PATCH /api/v1/optimization-actions/{id}</code></td><td><code>manage</code></td><td>Start, update, or <code>operation=complete|refresh</code> over closed non-overlapping UTC windows.</td></tr>
+          <tr data-cat="health"><td><code>GET /healthz</code> &amp; <code>GET /readyz</code></td><td>Public / Probe</td><td>Process liveness and PostgreSQL database readiness probes.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="rates">Effective-Dated Rate Cards</h2>
+    <p>Import tenant pricing (USD per 1M tokens, up to six decimals) before collecting priced traffic. Ingestion freezes the rate snapshot active at event timestamp — later imports affect future calls without silently rewriting historical ledgers.</p>
+
+    <h2 id="billing">OpenRouter Receipt Polling &amp; Billing Alerts</h2>
+    <p>Schedule <code>python -m collector.openrouter_charges --tenant my-workspace</code> every ~30s under an isolated database role (only SELECT on <code>gauge_events</code>; SELECT/INSERT/UPDATE on <code>gauge_openrouter_charges</code>).</p>
+    <ul>
+      <li><strong>Threshold Alerts:</strong> Set <code>GAUGE_BILLING_ALERT_THRESHOLD_USD</code> (default <code>0.000001</code>). Any call where <code>|actual - estimate| &gt; threshold</code> appears under <strong>Billing → Show alerts</strong>.</li>
+      <li><strong>Durable Email Outbox:</strong> Optional Resend worker (<code>collector.billing_email</code>) locks exact estimate, charge, difference, and direct trace link with idempotency keys across 23-hour retry bounds.</li>
+    </ul>
+
+    <h2 id="budgets">Monthly Budgets &amp; Production Hardening</h2>
+    <p>When deploying outside loopback HTTPS rehearsal:</p>
+    <ul>
+      <li>Set <code>GAUGE_PUBLIC_ORIGIN</code> to your exact HTTPS origin and keep <code>GAUGE_LOCAL_HTTP</code> unset.</li>
+      <li>Mount <code>GAUGE_KEYS_FILE</code> as a read-only secret and place a TLS reverse proxy with per-client rate limits in front of the private collector port.</li>
+      <li>Schedule automated PostgreSQL backups and retention policies before onboarding live customer workloads (Gauge never auto-purges accepted records).</li>
+    </ul>
+
+    <div class="docs-pager">
+      <a class="pager-link" href="./privacy.html">
+        <small>← Previous</small>
+        <span>Privacy &amp; Tenant Isolation</span>
+      </a>
+      <a class="pager-link next" href="../guides.html">
+        <small>Next →</small>
+        <span>Field Guides &amp; Case Study</span>
+      </a>
+    </div>
+  </main>
+
+  <aside class="docs-toc" aria-label="On this page">
+    <div class="docs-toc-title">On this page</div>
+    <ul class="docs-toc-list" id="docs-toc-list"></ul>
+  </aside>
+</div>
+
+<footer class="site-footer">
+  <div class="container container-wide footer-inner">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span class="mark" aria-hidden="true"><i></i></span>
+      <span><strong style="color:var(--ink);">Gauge Docs</strong> · Collector CLI &amp; API.</span>
+    </div>
+    <div class="footer-links">
+      <a href="../index.html">Overview</a>
+      <a href="../quickstart.html">Quickstart</a>
+      <a href="./sdks.html">SDKs</a>
+      <a href="./privacy.html">Privacy</a>
+      <a href="../demo.html">Demo</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

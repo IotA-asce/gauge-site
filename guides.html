@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en" data-base="./">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta name="description" content="Gauge field optimization case study (-46% and -80.3% unit costs), ADR 0003 Manager Optimization guide, offline sandbox tours, and verification roadmap.">
+<title>Guides &amp; Benchmarks · Gauge AI FinOps</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<script>
+(() => {
+  try {
+    const p = new URLSearchParams(window.location.search).get('theme');
+    const s = (p === 'light' || p === 'dark') ? p : (localStorage.getItem('gauge-site-theme') || 'dark');
+    document.documentElement.dataset.theme = (s === 'light') ? 'light' : 'dark';
+  } catch { document.documentElement.dataset.theme = 'dark'; }
+})();
+</script>
+<link rel="stylesheet" href="./styles.css">
+<script src="./search-index.js" defer></script>
+<script src="./shell.js" defer></script>
+<script src="./app.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<header class="site-header">
+  <div class="container nav-inner">
+    <a class="brand" href="./index.html">
+      <span class="mark" aria-hidden="true"><i></i></span>
+      <span>Gauge</span>
+      <span class="brand-tag">AI FinOps</span>
+    </a>
+
+    <nav class="nav-links" aria-label="Primary">
+      <a href="./index.html">Overview</a>
+      <a href="./quickstart.html">Quickstart</a>
+      <a href="./docs/index.html">Docs</a>
+      <a class="active" href="./guides.html">Guides</a>
+      <a href="./demo.html">Demo</a>
+    </nav>
+
+    <div class="nav-actions">
+      <button class="search-trigger" type="button" id="open-search-btn" aria-label="Search documentation">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span>Search</span>
+        <span class="kbd">⌘K</span>
+      </button>
+      <button class="icon-btn" type="button" id="theme-toggle" aria-label="Switch to light theme" aria-pressed="false"></button>
+      <a class="btn primary sm nav-demo-cta" href="./demo.html">Interactive Demo</a>
+      <button class="icon-btn mobile-menu-btn" type="button" id="mobile-nav-btn" aria-label="Toggle navigation menu" aria-expanded="false">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="mobile-drawer" id="mobile-drawer" aria-label="Mobile navigation">
+    <a href="./index.html">Overview</a>
+    <a href="./quickstart.html">Quickstart</a>
+    <a href="./docs/index.html">Docs</a>
+    <a href="./guides.html">Guides</a>
+    <a href="./demo.html">Interactive Demo</a>
+  </nav>
+</header>
+
+<main id="main" tabindex="-1">
+  <section class="page-banner">
+    <div class="container">
+      <div class="eyebrow">Guides, Case Studies &amp; Scope Verification</div>
+      <h1>Evidence-first AI FinOps in practice.</h1>
+      <p>Measured optimization experiments from our private pilot, manager evaluation methodology per ADR 0003, guided offline sandbox tours, and the exact boundary between what is proven today and what remains on the roadmap.</p>
+    </div>
+  </section>
+
+  <!-- CASE STUDY (DEC 4, 2026) -->
+  <section id="case-study" class="section">
+    <div class="container">
+      <div class="section-head">
+        <div class="eyebrow">Case Study · Dec 4, 2026 Private Pilot</div>
+        <h2>Live unit-cost optimization with OpenRouter receipt verification.</h2>
+        <p>Run against <code>deepseek/deepseek-v4.1-flash-1017</code> via OpenRouter Wafer US (<code>$0.036/1M</code> uncached input, <code>$0.010/1M</code> cache read, <code>$0.500/1M</code> output). Combined live spend: <code>$0.002334532</code> across <code>32/32</code> calls with <code>$0.000000000000</code> divergence between captured estimates and provider receipts.</p>
+      </div>
+
+      <div class="workbench" style="margin-bottom:28px;">
+        <div class="workbench-top">
+          <div class="tab-strip" id="exp-tabs" role="tablist" aria-label="Field experiments">
+            <button class="tab-btn active" role="tab" data-exp="exp1">Exp 1 · Prefix Ordering (-46.0%)</button>
+            <button class="tab-btn" role="tab" data-exp="exp2">Exp 2 · Output Tightening (-80.3%)</button>
+            <button class="tab-btn" role="tab" data-exp="exp3">Exp 3 · Multi-Harness Ledger</button>
+          </div>
+          <span class="status-tag good"><span class="status-dot"></span>Private Pilot · Dec 4, 2026</span>
+        </div>
+        <div class="workbench-body">
+          <div id="exp-output"></div>
+        </div>
+      </div>
+
+      <div class="callout warn">
+        <strong>Explicit Scope Caveats (ADR 0001 &amp; ADR 0003):</strong> Each deployed-agent experiment tested <code>n = 8</code> deterministic pairs on public release-note excerpts (<code>thresholds.minimum_pairs = 8</code> passed; production rollouts should set <code>minimum_pairs &gt;= 100</code>). Tracked Manager Actions enforce non-overlapping closed UTC calendar dates (<code>after_through &lt;= yesterday UTC</code>), so same-day pilot actions remain <code>in_progress</code> rather than being artificially backdated.
+      </div>
+    </div>
+  </section>
+
+  <!-- MANAGER OPTIMIZATION METHODOLOGY (ADR 0003) -->
+  <section id="manager-optimization" class="section section-alt">
+    <div class="container">
+      <div class="section-head">
+        <div class="eyebrow">ADR 0003 · Manager Optimization</div>
+        <h2>Measure savings without gaming volume or hiding unpriced calls.</h2>
+        <p>Track actions across <code>Planned -&gt; In progress -&gt; Complete and measure</code> using separate non-overlapping closed UTC windows and verified provider receipts.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card-flat">
+          <h3>Normalized Savings Formula</h3>
+          <p>Because traffic volume fluctuates across weeks, comparing total bill alone is misleading. Gauge reports both observed change and volume-adjusted unit savings:</p>
+          <div class="code-frame" style="margin-top:12px;">
+            <pre><code>actual_spend_change = after_charges - before_charges
+actual_savings_at_after_volume =
+  ((before_charges / before_units) - (after_charges / after_units)) * after_units</code></pre>
+          </div>
+          <p style="font-size:12.5px;margin-top:8px;">Units are successful executions for deployed agents and captured requests for coding harnesses. Incomplete receipt coverage holds monetary claims (<code>null</code>) until late receipts settle.</p>
+        </div>
+
+        <div class="card-flat">
+          <h3>Live Review Signals</h3>
+          <div class="kv-table" style="border-top:0;">
+            <div class="kv-item"><span>Cost / successful run</span><strong>Includes failed call spend; requires complete cohort rates</strong></div>
+            <div class="kv-item"><span>Reported success &amp; p95</span><strong>Terminal success ratio + failed/unknown split</strong></div>
+            <div class="kv-item"><span>Price coverage</span><strong>Share of inference calls matched to an effective rate card</strong></div>
+            <div class="kv-item"><span>Cache shift scenario</span><strong>Preview effect of moving uncached input to cache reads</strong></div>
+            <div class="kv-item"><span>Harness attribution</span><strong>Share of turns carrying explicit project &amp; activity</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- THREE GUIDED TOURS IN DEMO.HTML -->
+  <section id="tours" class="section">
+    <div class="container">
+      <div class="section-head">
+        <div class="eyebrow">Offline Interactive Sandbox</div>
+        <h2>Three 5-minute guided tours in the browser demo.</h2>
+        <p>Uses a deterministic <code>Synthetic Data</code> fixture dataset locally in your browser with zero backend required.</p>
+      </div>
+
+      <div class="grid-3">
+        <article class="card-flat">
+          <span class="status-tag warn"><span class="status-dot"></span>Tour 1 · Trace Cost</span>
+          <h3 style="margin-top:8px;">Follow a dollar to a call</h3>
+          <ol>
+            <li>Adjust Period &amp; Environment in <strong>Overview</strong>.</li>
+            <li>Open <strong>Usage explorer</strong>, group by model/project, and export CSV.</li>
+            <li>Inspect <strong>Projects → Document Intelligence</strong> token buckets &amp; rate card.</li>
+          </ol>
+          <div style="margin-top:16px;"><a class="btn sm" href="./demo.html">Open Demo Tour 1 →</a></div>
+        </article>
+
+        <article class="card-flat">
+          <span class="status-tag warn"><span class="status-dot"></span>Tour 2 · Quality Gate</span>
+          <h3 style="margin-top:8px;">Test a change with replay</h3>
+          <ol>
+            <li>Open <strong>Recommendations → Right-size document extraction</strong>.</li>
+            <li>Inspect paired quality &amp; latency gates and exercise canary rollback.</li>
+            <li>Compare against <strong>Trim duplicated retrieval context</strong> (blocked by gate).</li>
+          </ol>
+          <div style="margin-top:16px;"><a class="btn sm" href="./demo.html">Open Demo Tour 2 →</a></div>
+        </article>
+
+        <article class="card-flat">
+          <span class="status-tag warn"><span class="status-dot"></span>Tour 3 · Governance</span>
+          <h3 style="margin-top:8px;">Simulate savings &amp; audit</h3>
+          <ol>
+            <li>Open <strong>Savings simulator</strong> to adjust volume, cache hit %, and model tier.</li>
+            <li>Register a synthetic project, adjust a budget, or acknowledge an alert.</li>
+            <li>Inspect the <strong>Audit log</strong> and reset demo changes in <strong>Settings</strong>.</li>
+          </ol>
+          <div style="margin-top:16px;"><a class="btn sm" href="./demo.html">Open Demo Tour 3 →</a></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- HONEST VERIFICATION & ROADMAP MATRIX -->
+  <section id="verification-matrix" class="section section-alt">
+    <div class="container">
+      <div class="section-head">
+        <div class="eyebrow">Scope Honesty · ADRs 0001 &amp; 0003</div>
+        <h2>What is proven today vs. what is roadmap.</h2>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Capability</th>
+              <th>Verification Status</th>
+              <th>Evidence Scope &amp; Provenance</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>8 Language SDKs &amp; Collector API</strong></td>
+              <td><span class="status-tag good"><span class="status-dot"></span>CI Verified</span></td>
+              <td>Automated integration suite against PostgreSQL 17 across Python, Node/TS, Go, .NET 10, JVM, Ruby, PHP, and Rust.</td>
+            </tr>
+            <tr>
+              <td><strong>Tenant Isolation &amp; Prompt Privacy</strong></td>
+              <td><span class="status-tag good"><span class="status-dot"></span>CI Verified</span></td>
+              <td>Dedicated CI checks fail if tenant filters drift or any unredacted prompt marker leaks through capture receivers.</td>
+            </tr>
+            <tr>
+              <td><strong>Harness Spend &amp; Shadow Scorecard</strong></td>
+              <td><span class="status-tag good"><span class="status-dot"></span>Fixed Pilot Sample</span></td>
+              <td>Nov 29, 2026 sample: 36 labeled turns, 83 matched OpenRouter receipts ($0.023712528). Simple rules 91.7% (0 wrong) vs. Laya 58.3%.</td>
+            </tr>
+            <tr>
+              <td><strong>OpenRouter Receipt Match &amp; Alerts</strong></td>
+              <td><span class="status-tag good"><span class="status-dot"></span>Private Pilot Verified</span></td>
+              <td>Per-generation receipt polling reconciles estimates vs. charges ($0 diff across Dec 4 sample); Resend alert outbox verified on loopback.</td>
+            </tr>
+            <tr>
+              <td><strong>Offline Dashboard &amp; Replay Previews</strong></td>
+              <td><span class="status-tag warn"><span class="status-dot"></span>Synthetic Fixture</span></td>
+              <td>Deterministic generated dataset (<code>REC-1042..1057</code>) for local browser evaluation; does not represent customer traffic.</td>
+            </tr>
+            <tr>
+              <td><strong>Public Package Registries &amp; Invoice Sync</strong></td>
+              <td><span class="status-tag"><span class="status-dot"></span>Roadmap</span></td>
+              <td>SDKs currently install from local repo builds; automated multi-vendor invoice import remains planned post-pilot work.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span class="mark" aria-hidden="true"><i></i></span>
+      <span><strong style="color:var(--ink);">Gauge</strong> · Privacy-first AI FinOps.</span>
+    </div>
+    <div class="footer-links">
+      <a href="./index.html">Overview</a>
+      <a href="./quickstart.html">Quickstart</a>
+      <a href="./docs/index.html">Docs</a>
+      <a href="./demo.html">Sandbox Demo</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
