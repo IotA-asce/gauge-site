@@ -8,7 +8,7 @@
 
   const NODE_COUNT = 64;
   const LINK_DIST = 115;
-  const CURSOR_RADIUS = 160;
+  const CURSOR_RADIUS = 165;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   let width = 0;
@@ -16,6 +16,7 @@
   let dpr = 1;
   let rafId = null;
   let isVisible = true;
+  let ringAngle = 0;
   let mouse = { x: -9999, y: -9999, active: false };
   let palette = readPalette();
 
@@ -23,18 +24,22 @@
     const isLight = document.documentElement.dataset.theme === 'light';
     return isLight
       ? {
-          node: 'rgba(15, 23, 20, 0.30)',
-          accent: 'rgba(13, 110, 82, 0.65)',
-          lineRgb: '13, 110, 82',
-          lineAlpha: 0.18,
-          cursorAlpha: 0.34,
+          gold: 'rgba(140, 98, 27, 0.72)',
+          verdigris: 'rgba(20, 110, 94, 0.62)',
+          ink: 'rgba(27, 23, 18, 0.24)',
+          lineRgb: '140, 98, 27',
+          lineAlpha: 0.19,
+          cursorAlpha: 0.36,
+          ringStroke: 'rgba(140, 98, 27, 0.14)',
         }
       : {
-          node: 'rgba(242, 245, 243, 0.34)',
-          accent: 'rgba(52, 211, 153, 0.72)',
-          lineRgb: '52, 211, 153',
+          gold: 'rgba(212, 175, 90, 0.78)',
+          verdigris: 'rgba(76, 194, 174, 0.64)',
+          ink: 'rgba(239, 234, 224, 0.30)',
+          lineRgb: '212, 175, 90',
           lineAlpha: 0.22,
-          cursorAlpha: 0.38,
+          cursorAlpha: 0.40,
+          ringStroke: 'rgba(212, 175, 90, 0.13)',
         };
   }
 
@@ -48,19 +53,19 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  // Deterministic seed distribution mixed with gentle laminar drift
   const nodes = Array.from({ length: NODE_COUNT }, (_, i) => {
     const angle = (i * 137.508) * (Math.PI / 180);
-    const radial = ((i + 0.5) / NODE_COUNT);
+    const radial = (i + 0.5) / NODE_COUNT;
+    const role = i % 6 === 0 ? 'gold' : (i % 7 === 0 ? 'verdigris' : 'ink');
     return {
       nx: 0.08 + ((Math.cos(angle) * 0.42 * radial + 0.46) % 0.9),
       ny: 0.08 + ((Math.sin(angle) * 0.42 * radial + 0.46) % 0.86),
       x: 0,
       y: 0,
-      vx: (0.14 + (i % 5) * 0.035) * (i % 2 === 0 ? 1 : -0.4),
-      vy: ((i % 7) - 3) * 0.035,
-      r: i % 4 === 0 ? 1.85 : 1.15,
-      isAccent: i % 5 === 0,
+      vx: (0.14 + (i % 5) * 0.032) * (i % 2 === 0 ? 1 : -0.4),
+      vy: ((i % 7) - 3) * 0.032,
+      r: role === 'gold' ? 2.0 : role === 'verdigris' ? 1.65 : 1.15,
+      role,
     };
   });
 
@@ -71,10 +76,55 @@
     }
   }
 
+  function drawAstrolabeRings() {
+    const cx = width * 0.34;
+    const cy = height * 0.48;
+    const baseR = Math.min(width, height) * 0.42;
+    if (baseR < 60) return;
+
+    ctx.save();
+    ctx.strokeStyle = palette.ringStroke;
+    ctx.lineWidth = 0.85;
+
+    // Outer dashed ecliptic ring
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(ringAngle);
+    ctx.setLineDash([4, 7]);
+    ctx.beginPath();
+    ctx.arc(0, 0, baseR, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Degree tick notches every 15 degrees
+    ctx.setLineDash([]);
+    for (let a = 0; a < 24; a += 1) {
+      const th = (a * Math.PI) / 12;
+      const inner = baseR - (a % 3 === 0 ? 7 : 3.5);
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(th) * inner, Math.sin(th) * inner);
+      ctx.lineTo(Math.cos(th) * baseR, Math.sin(th) * baseR);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Inner counter-rotating horizon ring
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(-ringAngle * 1.4);
+    ctx.setLineDash([2, 6]);
+    ctx.beginPath();
+    ctx.arc(0, 0, baseR * 0.68, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.restore();
+  }
+
   function drawFrame(stepPhysics) {
     ctx.clearRect(0, 0, width, height);
 
     if (stepPhysics) {
+      ringAngle += 0.00035;
       for (const n of nodes) {
         n.x += n.vx;
         n.y += n.vy;
@@ -97,7 +147,9 @@
       }
     }
 
-    ctx.lineWidth = 0.6;
+    drawAstrolabeRings();
+
+    ctx.lineWidth = 0.65;
     for (let i = 0; i < nodes.length; i += 1) {
       const a = nodes[i];
       for (let j = i + 1; j < nodes.length; j += 1) {
@@ -131,7 +183,7 @@
     }
 
     for (const n of nodes) {
-      ctx.fillStyle = n.isAccent ? palette.accent : palette.node;
+      ctx.fillStyle = n.role === 'gold' ? palette.gold : (n.role === 'verdigris' ? palette.verdigris : palette.ink);
       ctx.beginPath();
       ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
       ctx.fill();
